@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习设备大盘结构 · 图表版</title>
+<style>
+  :root{
+    color-scheme: light;
+    --surface-0:#f4f3ef;
+    --surface-1:#fcfcfb;
+    --surface-2:#ffffff;
+    --border:#e6e4dd;
+    --border-strong:#d9d6cd;
+    --text-primary:#0b0b0b;
+    --text-secondary:#52514e;
+    --text-muted:#8a8880;
+    --accent:#5b4bd6;
+    --accent-soft:#eeebfb;
+    --accent-line:#cfc7f4;
+    --s1:#2a78d6;
+    --s2:#eb6834;
+    --s3:#1baf7a;
+    --s4:#eda100;
+    --neutral-fill:#d8d6cf;
+    --neutral-text:#3c3a34;
+    --shadow:0 1px 2px rgba(17,16,12,.04), 0 10px 30px rgba(17,16,12,.06);
+    --mark:#e0362f;
+    --tip-bg:#1e1d1a;
+    --tip-text:#f6f5f1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme: dark;
+      --surface-0:#141413;
+      --surface-1:#1a1a19;
+      --surface-2:#212120;
+      --border:#33332f;
+      --border-strong:#45443d;
+      --text-primary:#ffffff;
+      --text-secondary:#c3c2b7;
+      --text-muted:#8f8e85;
+      --accent:#9085e9;
+      --accent-soft:#2b2745;
+      --accent-line:#453e73;
+      --s1:#3987e5;
+      --s2:#d95926;
+      --s3:#199e70;
+      --s4:#c98500;
+      --neutral-fill:#4a4943;
+      --neutral-text:#e6e4dc;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+      --mark:#e66767;
+      --tip-bg:#f6f5f1;
+      --tip-text:#1e1d1a;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --surface-0:#141413;
+    --surface-1:#1a1a19;
+    --surface-2:#212120;
+    --border:#33332f;
+    --border-strong:#45443d;
+    --text-primary:#ffffff;
+    --text-secondary:#c3c2b7;
+    --text-muted:#8f8e85;
+    --accent:#9085e9;
+    --accent-soft:#2b2745;
+    --accent-line:#453e73;
+    --s1:#3987e5;
+    --s2:#d95926;
+    --s3:#199e70;
+    --s4:#c98500;
+    --neutral-fill:#4a4943;
+    --neutral-text:#e6e4dc;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    --mark:#e66767;
+    --tip-bg:#f6f5f1;
+    --tip-text:#1e1d1a;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--surface-0);
+    color:var(--text-primary);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    transition:background .25s ease,color .25s ease;
+  }
+  .page{max-width:1080px;margin:0 auto;padding:32px 24px 96px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;display:flex;justify-content:space-between;gap:24px;align-items:flex-start;padding:8px 0 22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  h1{margin:0 0 8px;font-size:30px;line-height:1.25;letter-spacing:-.02em;font-weight:700}
+  .sub{margin:0 0 14px;color:var(--text-secondary);max-width:640px;font-size:14.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-secondary);white-space:nowrap}
+  .hero-tools{display:flex;gap:8px;flex-shrink:0}
+  .theme-btn,.version-btn{
+    height:34px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12.5px;
+    border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-secondary);
+    padding:0 13px;transition:background .15s,border-color .15s,color .15s;
+  }
+  .theme-btn{width:38px;padding:0;font-size:15px;line-height:1}
+  .theme-btn:hover,.version-btn:hover{background:var(--surface-2);color:var(--text-primary);border-color:var(--text-muted)}
+  .version-btn{font-weight:600;border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+  .version-pop{
+    display:none;position:absolute;top:48px;right:0;width:320px;background:var(--surface-2);
+    border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;z-index:30;
+  }
+  .version-pop.open{display:block}
+  .vp-head{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--text-muted);text-transform:uppercase;margin-bottom:10px}
+  .vp-item{position:relative;padding:0 0 14px 18px;border-left:1px solid var(--accent-line);margin-left:4px}
+  .vp-item:last-child{padding-bottom:0}
+  .vp-item::before{content:"";position:absolute;left:-4.5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .vp-v{font-size:12.5px;font-weight:700;color:var(--accent)}
+  .vp-date{font-size:11.5px;color:var(--text-muted);margin-left:6px;font-weight:400}
+  .vp-desc{font-size:12.5px;color:var(--text-secondary);margin-top:3px}
+
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:16px 16px 14px;box-shadow:var(--shadow)}
+  .kpi-top{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .kpi-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+  .kpi-label{font-size:12px;color:var(--text-secondary)}
+  .kpi-num{font-size:30px;font-weight:700;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .kpi-num small{font-size:15px;font-weight:600;margin-left:1px}
+  .kpi-sub{font-size:11.5px;color:var(--text-muted);margin-top:4px}
+
+  /* ---------- insights ---------- */
+  .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+  .insight{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;gap:10px;align-items:flex-start}
+  .insight-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .insight p{margin:0;font-size:13px;line-height:1.55;color:var(--text-secondary)}
+  .insight b{color:var(--text-primary);font-weight:600}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--surface-1);border:1px solid var(--border);border-radius:18px;padding:22px 24px 20px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:4px}
+  h2{margin:0;font-size:17px;letter-spacing:-.01em}
+  .card-note{font-size:12px;color:var(--text-muted);margin:2px 0 18px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+  .lg{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-secondary)}
+  .lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+  /* stacked bars */
+  .bar-row{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:12px;margin-bottom:12px}
+  .bar-row:last-of-type{margin-bottom:0}
+  .bar-label{font-size:13.5px;font-weight:600;color:var(--text-secondary);text-align:right}
+  .bar-track{display:flex;gap:2px;height:46px}
+  .seg{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;transition:filter .15s;min-width:0}
+  .seg:hover{filter:brightness(1.06)}
+  .seg .pct{font-variant-numeric:tabular-nums}
+  .seg-phone{background:var(--s2);color:#fff}
+  .seg-tablet{background:var(--s1);color:#fff}
+  .seg-other{background:var(--neutral-fill);color:var(--neutral-text)}
+  .seg-learn{background:var(--s2);color:#fff}
+  .delta{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:12.5px;color:var(--text-secondary);border-top:1px dashed var(--border);padding-top:14px}
+  .delta b{font-weight:700}
+  .up{color:var(--s2)}
+  .down{color:var(--s1)}
+
+  /* treemap */
+  .treemap{display:grid;grid-template-columns:25fr 75fr;gap:3px;height:330px;margin-bottom:16px}
+  .tm-block{border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;overflow:hidden;transition:filter .15s}
+  .tm-block:hover{filter:brightness(1.06)}
+  .tm-name{font-size:14px;font-weight:700;letter-spacing:-.01em}
+  .tm-val{font-size:26px;font-weight:700;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tm-sub{font-size:11.5px;opacity:.85;margin-top:3px}
+  .tm-ipad{background:var(--s1);color:#fff;justify-content:center}
+  .tm-android{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .tm-tag{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text-muted);text-transform:uppercase;padding:0 2px 5px}
+  .tm-android-grid{flex:1;display:grid;grid-template-rows:40fr 60fr;gap:3px;min-height:0}
+  .tm-learn{background:var(--s2);color:#fff}
+  .tm-vendors{display:grid;grid-template-columns:1fr 1fr;gap:3px;min-height:0}
+  .tm-hw{background:var(--s3);color:#04302a}
+  .tm-other{background:var(--s4);color:#3a2b00}
+  .tm-hw .tm-sub,.tm-other .tm-sub{opacity:.9}
+  .path{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px;color:var(--text-secondary)}
+  .path .pc{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:3px 8px;white-space:nowrap}
+  .path .ar{color:var(--text-muted)}
+
+  /* two column */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .two-col .card{margin-bottom:16px}
+  .mini-bars .bar-row{grid-template-columns:1fr}
+  .mini-bars .bar-label{text-align:left;font-size:12px;color:var(--text-muted);margin-bottom:5px;font-weight:500}
+  .mini-bars .bar-track{height:38px}
+  .mini-bars .seg{font-size:12px}
+  .mini-bars{margin-bottom:6px}
+  .split{margin-bottom:16px}
+  .split:last-of-type{margin-bottom:0}
+  .split-key{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px}
+  .split-key span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-muted)}
+  .split-key i{width:9px;height:9px;border-radius:2.5px;display:inline-block}
+  .mt-note{font-size:12px;color:var(--text-muted);margin:12px 0 0;line-height:1.55}
+
+  /* brands */
+  .brands{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .brand{display:flex;align-items:center;gap:7px;border:1px solid var(--border-strong);background:var(--surface-2);border-radius:999px;padding:7px 12px 7px 8px;font-size:13px;font-weight:600}
+  .brand .bi{width:18px;height:18px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .brand.tail{border-style:dashed;color:var(--text-muted);font-weight:500}
+  .brand-note{font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.6}
+
+  /* note card */
+  .note-card{background:linear-gradient(180deg,var(--surface-1),var(--surface-0))}
+  .note-card ul{margin:0;padding-left:18px;color:var(--text-secondary);font-size:13px;line-height:1.75}
+  .note-card li{margin-bottom:4px}
+  .note-card code{background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:0 5px;font-size:12px;color:var(--text-primary)}
+
+  /* table */
+  .table-card{padding:0;overflow:hidden}
+  .table-card summary{cursor:pointer;padding:16px 24px;font-size:13.5px;font-weight:600;color:var(--text-secondary);list-style:none;display:flex;align-items:center;gap:8px}
+  .table-card summary::-webkit-details-marker{display:none}
+  .table-card summary::before{content:"▸";color:var(--text-muted);transition:transform .15s;display:inline-block}
+  .table-card[open] summary::before{transform:rotate(90deg)}
+  .table-wrap{padding:0 24px 20px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+  td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  tbody tr:last-child td{border-bottom:none}
+  caption{caption-side:bottom;text-align:left;font-size:11.5px;color:var(--text-muted);padding-top:12px}
+
+  footer{font-size:12px;color:var(--text-muted);text-align:center;margin-top:26px;line-height:1.7}
+
+  /* ---------- annotation ---------- */
+  .ann-toggle{
+    position:fixed;right:20px;bottom:20px;z-index:55;height:40px;padding:0 16px;border-radius:999px;
+    border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text-primary);
+    font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow);font-family:inherit;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .ann-toggle:hover{border-color:var(--accent)}
+  .ann-toggle.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  body.ann-on [data-name]{cursor:crosshair}
+  body.ann-on [data-name]:hover{box-shadow:inset 0 0 0 2px var(--accent);border-radius:18px}
+  .ann-mark{
+    position:absolute;z-index:50;width:20px;height:20px;border-radius:50%;background:var(--mark);
+    color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--surface-1);box-shadow:0 2px 6px rgba(0,0,0,.28);cursor:pointer;
+    font-family:inherit;user-select:none;
+  }
+  .ann-panel{
+    position:fixed;right:20px;top:76px;z-index:54;width:296px;max-height:calc(100vh - 148px);
+    display:none;flex-direction:column;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:16px;box-shadow:var(--shadow);overflow:hidden;
+  }
+  body.ann-on .ann-panel, body.has-anns .ann-panel{display:flex}
+  .ann-panel-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 11px;border-bottom:1px solid var(--border)}
+  .ann-panel-head b{font-size:13px}
+  .ann-panel-head span{font-size:11.5px;color:var(--text-muted)}
+  .ann-list{overflow-y:auto;padding:6px}
+  .ann-empty{font-size:12.5px;color:var(--text-muted);padding:16px 10px;line-height:1.6}
+  .ann-item{display:flex;gap:9px;align-items:flex-start;padding:9px 8px;border-radius:10px;cursor:pointer;transition:background .12s}
+  .ann-item:hover{background:var(--surface-1)}
+  .ann-item.active{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
+  .ann-idx{flex-shrink:0;width:18px;height:18px;border-radius:50%;background:var(--mark);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .ann-body{flex:1;min-width:0}
+  .ann-name{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ann-txt{font-size:12.5px;color:var(--text-secondary);line-height:1.5;word-break:break-word;white-space:pre-wrap}
+  .ann-del{flex-shrink:0;width:22px;height:22px;border:none;background:transparent;color:var(--text-muted);font-size:16px;line-height:1;cursor:pointer;border-radius:6px;font-family:inherit}
+  .ann-del:hover{background:var(--surface-2);color:var(--mark)}
+  .ann-panel-foot{padding:10px 12px;border-top:1px solid var(--border)}
+  .ann-export{width:100%;height:34px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+  .ann-export:hover{filter:brightness(1.08)}
+  .ann-editor{
+    display:none;position:fixed;z-index:60;background:var(--surface-2);border:1px solid var(--accent-line);
+    border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.22);padding:9px;width:320px;
+  }
+  .ann-editor.open{display:block}
+  .ann-editor textarea{
+    width:100%;height:86px;resize:none;border:1px solid var(--border);border-radius:8px;background:var(--surface-1);
+    color:var(--text-primary);font-family:inherit;font-size:13px;line-height:1.55;padding:8px 9px;outline:none;
+  }
+  .ann-editor textarea:focus{border-color:var(--accent)}
+  .ann-hint{font-size:10.5px;color:var(--text-muted);margin-top:6px;line-height:1.45;padding:0 2px}
+  .tip{
+    position:fixed;left:0;top:0;z-index:80;pointer-events:none;background:var(--tip-bg);color:var(--tip-text);
+    font-size:12px;line-height:1.45;padding:6px 9px;border-radius:7px;max-width:220px;opacity:0;
+    transition:opacity .1s;box-shadow:0 4px 14px rgba(0,0,0,.2);
+  }
+  .tip.show{opacity:1}
+  .toast{
+    position:fixed;left:50%;bottom:74px;transform:translate(-50%,10px);z-index:90;
+    background:var(--tip-bg);color:var(--tip-text);font-size:12.5px;padding:9px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 8px 24px rgba(0,0,0,.24);
+    max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{background:#c0362f;color:#fff}
+  @keyframes annflash{0%{box-shadow:0 0 0 0 rgba(224,54,47,.55)}100%{box-shadow:0 0 0 14px rgba(224,54,47,0)}}
+  .ann-flash{animation:annflash .9s ease-out 1;border-radius:18px}
+
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .insights{grid-template-columns:1fr}
+    .two-col{grid-template-columns:1fr}
+    .ann-panel{top:auto;left:12px;right:12px;bottom:66px;width:auto;max-height:42vh}
+  }
+  @media (max-width:640px){
+    .page{padding:22px 14px 90px}
+    h1{font-size:24px}
+    .card{padding:18px 16px 16px}
+    .treemap{height:280px;grid-template-columns:1fr;grid-template-rows:25fr 75fr}
+    .tm-android-grid{grid-template-rows:40fr 60fr}
+    .tm-val{font-size:22px}
+    .bar-row{grid-template-columns:48px 1fr;gap:8px}
+    .seg{font-size:11.5px}
+    .hero{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="hero-main">
+      <div class="eyebrow">学习设备占比 · 移动大盘</div>
+      <h1>手机、平板与学习机，到底怎么分</h1>
+      <p class="sub">把上周设备占比的文字结论拆成四块可读的图：分学段结构、平板下钻、大盘口径对照、学习机品牌格局。</p>
+      <div class="chips">
+        <span class="chip">范围：手机 + 平板（不含桌面）</span>
+        <span class="chip">桌面端：历史 ≈10%（文档外）</span>
+        <span class="chip">数据时间：上周</span>
+      </div>
+    </div>
+    <div class="hero-tools">
+      <button class="theme-btn" id="themeBtn" title="切换深浅色">🌙</button>
+      <button class="version-btn" id="versionBtn">版本 v<span id="verNum">1</span></button>
+    </div>
+    <div class="version-pop" id="versionPop">
+      <div class="vp-head">版本历史</div>
+      <div id="verList"></div>
+    </div>
+  </header>
+
+  <section class="kpis" data-name="关键占比指标">
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-dot" style="background:var(--s2)"></span><span class="kpi-label">学习机 · 占移动大盘</span></div>
+      <div class="kpi-num">20<small>%</small></div>
+      <div class="kpi-sub">手机 + 平板口径</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-dot" style="background:var(--s1)"></span><span class="kpi-label">iPad · 占平板</span></div>
+      <div class="kpi-num">25<small>%</small></div>
+      <div class="kpi-sub">约 1/4</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-dot" style="background:var(--s3)"></span><span class="kpi-label">华为 · 占手机厂商平板</span></div>
+      <div class="kpi-num">50<small>%</small></div>
+      <div class="kpi-sub">断层领先</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="kpi-dot" style="background:var(--neutral-fill);border:1px solid var(--border-strong)"></span><span class="kpi-label">桌面端 · 占全大盘</span></div>
+      <div class="kpi-num">≈10<small>%</small></div>
+      <div class="kpi-sub">历史参考值 · 文档外</div>
+    </div>
+  </section>
+
+  <section class="insights" data-name="三条核心结论">
+    <div class="insight">
+      <span class="insight-num">1</span>
+      <p><b>学段差异明显。</b>小学以平板为主（75%）；到初中手机升到 40%，但平板仍是主力（60%）。</p>
+    </div>
+    <div class="insight">
+      <span class="insight-num">2</span>
+      <p><b>Android Pad 撑起平板大盘。</b>平板里 75% 是 Android Pad，其中四成是学习机 → 学习机占平板约 30%。</p>
+    </div>
+    <div class="insight">
+      <span class="insight-num">3</span>
+      <p><b>厂商格局两重天。</b>普通平板中华为一枝独秀（占厂商平板一半）；学习机品牌则比较分散。</p>
+    </div>
+  </section>
+
+  <section class="card" data-name="分学段手机与平板占比">
+    <div class="card-head"><h2>手机 vs 平板（按学段）</h2></div>
+    <p class="card-note">同一学段内 手机 + 平板 = 100%</p>
+    <div class="legend">
+      <span class="lg"><i style="background:var(--s2)"></i>手机</span>
+      <span class="lg"><i style="background:var(--s1)"></i>平板</span>
+    </div>
+    <div class="bar-row" data-tip="小学：手机 25%，平板 75%">
+      <div class="bar-label">小学</div>
+      <div class="bar-track">
+        <div class="seg seg-phone" style="flex:0 0 25%" data-tip="手机 · 25%">手机 <span class="pct">25%</span></div>
+        <div class="seg seg-tablet" style="flex:0 0 75%" data-tip="平板 · 75%">平板 <span class="pct">75%</span></div>
+      </div>
+    </div>
+    <div class="bar-row" data-tip="初中：手机 40%，平板 60%">
+      <div class="bar-label">初中</div>
+      <div class="bar-track">
+        <div class="seg seg-phone" style="flex:0 0 40%" data-tip="手机 · 40%">手机 <span class="pct">40%</span></div>
+        <div class="seg seg-tablet" style="flex:0 0 60%" data-tip="平板 · 60%">平板 <span class="pct">60%</span></div>
+      </div>
+    </div>
+    <p class="delta">小学 → 初中：手机 <b class="up">+15pp</b>，平板 <b class="down">−15pp</b>；平板依旧占多数。</p>
+  </section>
+
+  <section class="card" data-name="平板内部结构与下钻">
+    <div class="card-head"><h2>平板内部：一层层拆下去</h2></div>
+    <p class="card-note">把「平板」当作 100%，按题述比例逐层拆分；块内百分比为面积占比（推算值）。</p>
+    <div class="legend">
+      <span class="lg"><i style="background:var(--s1)"></i>iPad</span>
+      <span class="lg"><i style="background:var(--s2)"></i>学习机</span>
+      <span class="lg"><i style="background:var(--s3)"></i>华为平板</span>
+      <span class="lg"><i style="background:var(--s4)"></i>其他厂商平板</span>
+    </div>
+    <div class="treemap">
+      <div class="tm-block tm-ipad" data-tip="iPad：占平板 25%（约 1/4）">
+        <span class="tm-name">iPad</span>
+        <span class="tm-val">25%</span>
+        <span class="tm-sub">占全部平板</span>
+      </div>
+      <div class="tm-android">
+        <div class="tm-tag">Android Pad · 平板的 75%</div>
+        <div class="tm-android-grid">
+          <div class="tm-block tm-learn" data-tip="学习机：占 Android Pad 40% → 占平板 30%">
+            <span class="tm-name">学习机</span>
+            <span class="tm-val">30%</span>
+            <span class="tm-sub">Android 内 40%</span>
+          </div>
+          <div class="tm-vendors">
+            <div class="tm-block tm-hw" data-tip="华为：占手机厂商平板 50% → 占平板 22.5%">
+              <span class="tm-name">华为</span>
+              <span class="tm-val">22.5%</span>
+              <span class="tm-sub">厂商平板内 50%</span>
+            </div>
+            <div class="tm-block tm-other" data-tip="其他手机厂商：占手机厂商平板 50% → 占平板 22.5%">
+              <span class="tm-name">其他厂商</span>
+              <span class="tm-val">22.5%</span>
+              <span class="tm-sub">厂商平板内 50%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="path">
+      <span class="pc">平板 100%</span><span class="ar">→</span>
+      <span class="pc">Android Pad 75%</span><span class="ar">→</span>
+      <span class="pc">学习机 40% / 厂商平板 60%</span><span class="ar">→</span>
+      <span class="pc">华为 50% / 其他 50%</span>
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section class="card" data-name="大盘口径对照">
+      <div class="card-head"><h2>两个口径，别混着比</h2></div>
+      <p class="card-note">桌面端不在文档里，「学习机 20%」是按手机 + 平板算的。</p>
+      <div class="mini-bars">
+        <div class="split">
+          <div class="bar-label">全大盘（含桌面）</div>
+          <div class="bar-track" data-tip="全大盘：桌面 ≈10%，手机 + 平板 ≈90%">
+            <div class="seg seg-other" style="flex:0 0 10%" data-tip="桌面端 ≈10%（历史值）"></div>
+            <div class="seg seg-tablet" style="flex:0 0 90%" data-tip="手机 + 平板 ≈90%">手机 + 平板 <span class="pct">≈90%</span></div>
+          </div>
+          <div class="split-key">
+            <span><i style="background:var(--neutral-fill);border:1px solid var(--border-strong)"></i>桌面端 ≈10%</span>
+            <span><i style="background:var(--s1)"></i>手机 + 平板 ≈90%</span>
+          </div>
+        </div>
+        <div class="split">
+          <div class="bar-label">移动大盘（手机 + 平板）</div>
+          <div class="bar-track" data-tip="移动大盘：学习机 20%，其他设备 80%">
+            <div class="seg seg-learn" style="flex:0 0 20%" data-tip="学习机 · 20%"><span class="pct">20%</span></div>
+            <div class="seg seg-other" style="flex:0 0 80%" data-tip="其他手机 / 平板 · 80%">其他设备 <span class="pct">80%</span></div>
+          </div>
+          <div class="split-key">
+            <span><i style="background:var(--s2)"></i>学习机 20%</span>
+            <span><i style="background:var(--neutral-fill)"></i>其他设备 80%</span>
+          </div>
+        </div>
+      </div>
+      <p class="mt-note">桌面端 ≈10% 为历史参考值；如果后面补齐桌面数据，建议单独看一眼「学习机 + 桌面」的组合口径。</p>
+    </section>
+
+    <section class="card" data-name="学习机品牌格局">
+      <div class="card-head"><h2>学习机的品牌：头部五强 + 长尾</h2></div>
+      <p class="card-note">文档未给出各家具体份额，这里只表达名单与「分散」格局，不编数字。</p>
+      <div class="brands">
+        <span class="brand"><span class="bi">1</span>步步高</span>
+        <span class="brand"><span class="bi">2</span>学而思</span>
+        <span class="brand"><span class="bi">3</span>作业帮</span>
+        <span class="brand"><span class="bi">4</span>小猿</span>
+        <span class="brand"><span class="bi">5</span>科大讯飞</span>
+        <span class="brand tail">其他长尾品牌…</span>
+      </div>
+      <p class="brand-note">整体比较分散：头部五家之外还有不少长尾玩家。若要做份额饼图，需要先补一份品牌级明细数据。</p>
+    </section>
+  </div>
+
+  <section class="card note-card" data-name="口径与推算说明">
+    <div class="card-head"><h2>口径与推算说明</h2></div>
+    <ul>
+      <li>「手机 + 平板」内部的占比直接来自文档：小学 25/75，初中 40/60。</li>
+      <li>平板下钻为连乘推算：学习机 = 75% × 40% = <code>30%</code>；华为 = 75% × 60% × 50% = <code>22.5%</code>，其余厂商同为 22.5%。</li>
+      <li>学习机 20% 与上链一致：若学习机占移动大盘 20%、占平板 30%，反推平板约占移动大盘 <code>2/3</code>，与分学段结构自洽。</li>
+      <li>桌面端 ≈10% 是文档之外的历史值，仅在「全大盘」口径中使用，不与移动端占比直接相加。</li>
+      <li>所有比例四舍五入，合计可能略有偏差。</li>
+    </ul>
+  </section>
+
+  <details class="card table-card">
+    <summary>查看数据表（无障碍 / 复制用）</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>子项</th><th>占比</th></tr></thead>
+        <tbody>
+          <tr><td>小学（手机+平板）</td><td>手机 / 平板</td><td>25% / 75%</td></tr>
+          <tr><td>初中（手机+平板）</td><td>手机 / 平板</td><td>40% / 60%</td></tr>
+          <tr><td>平板</td><td>iPad / Android Pad</td><td>25% / 75%</td></tr>
+          <tr><td>Android Pad</td><td>学习机 / 手机厂商平板</td><td>40% / 60%</td></tr>
+          <tr><td>手机厂商平板</td><td>华为 / 其他厂商</td><td>50% / 50%</td></tr>
+          <tr><td>平板（连乘）</td><td>iPad / 学习机 / 华为 / 其他厂商</td><td>25% / 30% / 22.5% / 22.5%</td></tr>
+          <tr><td>移动大盘</td><td>学习机</td><td>20%</td></tr>
+          <tr><td>全大盘</td><td>桌面端（历史参考）</td><td>≈10%</td></tr>
+          <tr><td>学习机品牌</td><td>步步高、学而思、作业帮、小猿、科大讯飞</td><td>头部分散，无具体份额</td></tr>
+        </tbody>
+        <caption>数据整理自 Moxt《学习设备占比》文档，2026-11-17。连乘行为推算值。</caption>
+      </table>
+    </div>
+  </details>
+
+  <footer>
+    整理自上周学习设备占比文档 · 橙色 = 手机 / 学习机，蓝色 = 平板，青色 = 华为，黄色 = 其他厂商<br>
+    深色模式自动适配 · 右下角可开启批注
+  </footer>
+</div>
+
+<button class="ann-toggle" id="annToggle">✏️ 批注模式</button>
+<aside class="ann-panel" id="annPanel">
+  <div class="ann-panel-head"><b>批注清单</b><span id="annCount">0</span></div>
+  <div class="ann-list" id="annList"></div>
+  <div class="ann-panel-foot">
+    <button class="ann-export" id="exportBtn">导出给 Claude（一键复制）</button>
+  </div>
+</aside>
+<div class="ann-editor" id="annEditor">
+  <textarea id="annText" placeholder="写下你的批注…"></textarea>
+  <div class="ann-hint" id="annHint">回车保存 · Shift+回车换行 · Esc 取消（打字选字的回车不会误提交）</div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const body = document.body;
+  const toggle = $('#annToggle'), panel = $('#annPanel'), list = $('#annList'),
+        countEl = $('#annCount'), editor = $('#annEditor'), ta = $('#annText'),
+        exportBtn = $('#exportBtn'), tip = $('#tip'), toast = $('#toast'),
+        versionBtn = $('#versionBtn'), versionPop = $('#versionPop'), verList = $('#verList'),
+        themeBtn = $('#themeBtn');
+
+  /* ---------------- theme ---------------- */
+  let theme = 'light';
+  try { theme = localStorage.getItem('viz-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch(e) {}
+  function applyTheme(t){
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.setAttribute('data-theme', 'light');
+    themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+    try { localStorage.setItem('viz-theme', t); } catch(e) {}
+  }
+  applyTheme(theme);
+  themeBtn.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    applyTheme(theme);
+  });
+
+  /* ---------------- versions ---------------- */
+  const VERSIONS = [
+    { v: 1, date: '2026-11-17', desc: '首版：分学段结构、平板四层下钻、双口径对照、学习机品牌名单' }
+  ];
+  $('#verNum').textContent = VERSIONS[VERSIONS.length - 1].v;
+  verList.innerHTML = VERSIONS.slice().reverse().map(x =>
+    '<div class="vp-item"><div><span class="vp-v">v' + x.v + '</span><span class="vp-date">' + x.date + '</span></div><div class="vp-desc">' + x.desc + '</div></div>'
+  ).join('');
+  versionBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    versionPop.classList.toggle('open');
+  });
+  document.addEventListener('click', e => {
+    if (!versionPop.contains(e.target) && e.target !== versionBtn) versionPop.classList.remove('open');
+  });
+
+  /* ---------------- tooltip ---------------- */
+  document.addEventListener('pointerover', e => {
+    const el = e.target.closest('[data-tip]');
+    if (!el || !el.dataset.tip) return;
+    tip.textContent = el.dataset.tip;
+    tip.classList.add('show');
+  });
+  document.addEventListener('pointermove', e => {
+    if (!tip.classList.contains('show')) return;
+    const x = Math.min(e.clientX + 14, window.innerWidth - 230);
+    const y = Math.min(e.clientY + 16, window.innerHeight - 60);
+    tip.style.transform = 'translate(' + Math.max(8, x) + 'px,' + Math.max(8, y) + 'px)';
+  });
+  document.addEventListener('pointerout', e => {
+    const el = e.target.closest('[data-tip]');
+    if (el) tip.classList.remove('show');
+  });
+
+  /* ---------------- annotation ---------------- */
+  const anns = [];
+  let mode = false;
+  let editing = null;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  function docRect(el){
+    const r = el.getBoundingClientRect();
+    return { x: r.left + window.scrollX, y: r.top + window.scrollY };
+  }
+
+  function posMark(m, target){
+    const p = docRect(target);
+    m.style.left = (p.x - 9) + 'px';
+    m.style.top  = (p.y - 9) + 'px';
+  }
+
+  function repositionMarks(){
+    document.querySelectorAll('.ann-mark').forEach(m => {
+      const a = anns.find(x => x.id === m.dataset.id);
+      if (a && a.target) posMark(m, a.target);
+    });
+  }
+
+  function renderAll(){
+    document.querySelectorAll('.ann-mark').forEach(n => n.remove());
+    list.innerHTML = '';
+    countEl.textContent = String(anns.length);
+    body.classList.toggle('has-anns', anns.length > 0);
+
+    if (!anns.length) {
+      list.innerHTML = '<div class="ann-empty">还没有批注。开启批注模式后，点页面上任意一块内容即可添加。</div>';
+      return;
+    }
+
+    anns.forEach((a, i) => {
+      const m = document.createElement('div');
+      m.className = 'ann-mark';
+      m.dataset.id = a.id;
+      m.textContent = String(i + 1);
+      m.title = '点击定位到「' + a.name + '」';
+      posMark(m, a.target);
+      m.addEventListener('click', ev => { ev.stopPropagation(); focusAnn(i); });
+      document.body.appendChild(m);
+
+      const li = document.createElement('div');
+      li.className = 'ann-item';
+      li.innerHTML = '<span class="ann-idx">' + (i + 1) + '</span>' +
+        '<div class="ann-body"><div class="ann-name">' + esc(a.name) + '</div>' +
+        '<div class="ann-txt">' + esc(a.txt) + '</div></div>' +
+        '<button class="ann-del" title="删除这条批注">×</button>';
+      li.addEventListener('click', () => focusAnn(i));
+      li.querySelector('.ann-del').addEventListener('click', ev => {
+        ev.stopPropagation();
+        anns.splice(i, 1);
+        renderAll();
+      });
+      list.appendChild(li);
+    });
+  }
+
+  function focusAnn(i){
+    const a = anns[i];
+    if (!a) return;
+    a.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    a.target.classList.remove('ann-flash');
+    void a.target.offsetWidth;
+    a.target.classList.add('ann-flash');
+    const items = list.querySelectorAll('.ann-item');
+    items.forEach(el => el.classList.remove('active'));
+    if (items[i]) items[i].classList.add('active');
+  }
+
+  function openEditor(target){
+    const existing = anns.find(a => a.target === target) || null;
+    editing = { target, name: target.dataset.name || '未命名区域', existing };
+    const r = target.getBoundingClientRect();
+    const left = Math.max(10, Math.min(r.left, window.innerWidth - 336));
+    const top  = Math.max(10, Math.min(r.bottom + 6, window.innerHeight - 190));
+    editor.style.left = left + 'px';
+    editor.style.top  = top + 'px';
+    editor.classList.add('open');
+    ta.value = existing ? existing.txt : '';
+    setTimeout(() => ta.focus(), 0);
+  }
+
+  function closeEditor(){
+    editor.classList.remove('open');
+    editing = null;
+  }
+
+  function saveAnn(){
+    if (!editing) return;
+    const txt = ta.value.trim();
+    if (!txt) { closeEditor(); return; }
+    if (editing.existing) {
+      editing.existing.txt = txt;
+    } else {
+      anns.push({
+        id: 'a' + Date.now() + Math.random().toString(36).slice(2, 6),
+        name: editing.name,
+        txt: txt,
+        target: editing.target
+      });
+    }
+    closeEditor();
+    renderAll();
+  }
+
+  function setMode(on){
+    mode = on;
+    toggle.classList.toggle('active', on);
+    toggle.textContent = on ? '✏️ 批注中' : '✏️ 批注模式';
+    body.classList.toggle('ann-on', on);
+    if (!on) closeEditor();
+  }
+
+  toggle.addEventListener('click', e => {
+    e.stopPropagation();
+    setMode(!mode);
+  });
+
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeEditor(); return; }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      saveAnn();
+    }
+  });
+
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#annPanel') || t.closest('#annEditor') || t.closest('#annToggle') ||
+        t.closest('.ann-mark') || t.closest('#versionBtn') || t.closest('#versionPop') ||
+        t.closest('.theme-btn') || t.closest('details') || t.closest('button') || t.closest('a')) return;
+
+    if (!mode) return;
+
+    if (editor.classList.contains('open')) {
+      if (!editor.contains(t)) closeEditor();
+      return;
+    }
+    const el = t.closest('[data-name]');
+    if (el) {
+      e.preventDefault();
+      openEditor(el);
+    }
+  }, true);
+
+  window.addEventListener('scroll', repositionMarks, { passive: true });
+  window.addEventListener('resize', repositionMarks);
+
+  /* ---------------- export ---------------- */
+  function showToast(msg, bad){
+    toast.textContent = msg;
+    toast.classList.toggle('bad', !!bad);
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  function copyText(text){
+    const fallback = () => {
+      try {
+        const t = document.createElement('textarea');
+        t.value = text;
+        t.setAttribute('readonly', '');
+        t.style.position = 'fixed';
+        t.style.top = '0';
+        t.style.left = '-9999px';
+        document.body.appendChild(t);
+        t.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(t);
+        return ok;
+      } catch (e) { return false; }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallback());
+    }
+    return Promise.resolve(fallback());
+  }
+
+  exportBtn.addEventListener('click', () => {
+    let text = '【学习设备大盘 · 批注】';
+    if (anns.length) {
+      text += '\n' + anns.map((a, i) => (i + 1) + '. [' + a.name + '] ' + a.txt).join('\n');
+    } else {
+      text += '\n（暂无批注）';
+    }
+    Promise.resolve(copyText(text)).then(ok => {
+      showToast(ok ? '✅ 已复制，回对话框 Cmd/Ctrl+V 粘贴' : '复制失败，请手动选择文本', !ok);
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
