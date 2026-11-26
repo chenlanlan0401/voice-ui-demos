@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3.3 主讲带练 · 分路线闯关思维导图</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --ink:#1f2430; --muted:#6b7280; --line:#d9dde8;
+    --c1:#3b82f6; --c1-bg:#eff6ff;
+    --c2:#10b981; --c2-bg:#ecfdf5;
+    --c3:#f59e0b; --c3-bg:#fffbeb;
+    --c4:#8b5cf6; --c4-bg:#f5f3ff;
+    --c5:#ec4899; --c5-bg:#fdf2f8;
+    --red:#ef4444; --red-bg:#fef2f2;
+    --gray:#9ca3af; --gray-bg:#f3f4f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:28px 20px 90px}
+  .wrap{max-width:1240px;margin:0 auto}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+  h1{font-size:24px;font-weight:700}
+  h1 small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:4px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0 18px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .legend .ln{width:26px;height:0;border-top:3px solid;border-radius:0}
+  .toolbar{display:flex;gap:8px;align-items:center}
+  .ver-wrap{position:relative}
+  .ver-btn{background:var(--c4);color:#fff;border:none;font-weight:600;border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer}
+  .ver-panel{display:none;position:absolute;right:0;top:calc(100% + 6px);width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:60}
+  .ver-panel.show{display:block}
+  .vp-title{font-size:12px;font-weight:700;color:#6d28d9;margin-bottom:8px}
+  .vp-item{padding:0 0 10px 14px;border-left:2px solid #ddd6fe;margin-left:4px}
+  .vp-item:last-child{padding-bottom:0}
+  .vp-item b{font-size:12px;color:#6d28d9}
+  .vp-item span{font-size:11px;color:var(--muted);margin-left:6px}
+  .vp-item p{font-size:12px;color:#374151;margin-top:2px}
+
+  /* ================= 线框图 ================= */
+  .map{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 24px 32px;position:relative;overflow:hidden}
+  .map svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .lane{display:flex;gap:40px;align-items:flex-start;position:relative;z-index:2}
+  .lane-head{width:150px;flex-shrink:0}
+  .lane-title{font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;border:1px solid}
+  .lane-title small{display:block;font-size:11px;font-weight:500;margin-top:2px;opacity:.85;line-height:1.5}
+  .la .lane-title{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+  .lb .lane-title{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+  .lane-track{flex:1;display:flex;flex-direction:column;min-width:0}
+  .stack{display:flex;flex-direction:column;align-items:center}
+  .vspace{height:34px;width:2px;background:#cbd5e1}
+  .vspace-short{height:22px;width:2px;background:#cbd5e1}
+  .row{display:flex;align-items:flex-start;width:100%;gap:40px}
+  .row .col{flex:1;display:flex;justify-content:center}
+  .row .col.left{justify-content:flex-end;padding-right:40px}
+  .row .col.right{justify-content:flex-start;padding-left:40px}
+
+  /* 节点 */
+  .node{position:relative;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;width:340px}
+  .node .nt{font-weight:700;font-size:14px}
+  .node .nd{font-size:12px;color:var(--muted);margin-top:2px}
+  .n-start{border-color:#1f2430;background:#1f2430;color:#fff}
+  .n-start .nd{color:rgba(255,255,255,.72)}
+  .n-judge{border-color:var(--c4);background:var(--c4-bg);width:300px;text-align:center}
+  .n-judge .nt{color:#5b21b6}
+  .n-judge .nd{color:#6b7280}
+  .n-adv{border-color:var(--c3);background:var(--c3-bg)}
+  .n-ext{border-color:var(--c5);background:var(--c5-bg)}
+  .n-fix{border-color:var(--c1);background:var(--c1-bg)}
+  .n-stop{border-color:var(--red);background:var(--red-bg)}
+  .n-stop .nt{color:#b91c1c}
+  .n-end{border-color:var(--c2);background:var(--c2-bg)}
+  .n-end .nt{color:#047857}
+  .node.dashed{border-style:dashed}
+
+  /* 标签贴在线上：横向居中于一段连线 */
+  .lbl{position:absolute;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;z-index:3;transform:translate(-50%,-50%)}
+  .lbl.ok{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+  .lbl.bad{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+  .fork{display:flex;flex-direction:column;width:100%}
+  .row-lbl{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 24% 0 24%;position:relative;z-index:3}
+  .row-lbl .lbl{position:static;transform:none}
+
+  .footnote{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.8}
+  .footnote b{color:var(--ink)}
+  .divider{height:40px;display:flex;align-items:center;position:relative;z-index:2;margin:0 0 0 190px}
+  .divider span{font-size:11px;color:#9ca3af;letter-spacing:2px;background:var(--bg);padding:0 10px}
+  .divider::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #d9dde8;z-index:-1}
+
+  /* 批注层 */
+  .ann-toggle{position:fixed;right:16px;bottom:16px;z-index:60;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+  .ann-toggle.on{background:var(--red);color:#fff;border-color:var(--red)}
+  body.ann-mode [data-name]{cursor:crosshair}
+  body.ann-mode [data-name]:hover{outline:2px dashed var(--red);outline-offset:3px}
+  .ann-mark{position:absolute;z-index:50;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(239,68,68,.4);cursor:pointer}
+  .ann-flash{animation:flash 1.2s ease}
+  @keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 6px rgba(239,68,68,.25)}}
+  .ann-panel{display:none;position:fixed;right:16px;bottom:60px;width:300px;max-height:55vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:60}
+  .ann-panel.show{display:block}
+  .ap-title{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .ap-title span{background:#fee2e2;color:#b91c1c;border-radius:999px;padding:0 8px;font-size:11px}
+  .ap-item{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .ap-item:hover{background:#f9fafb}
+  .ap-item.active{border-color:var(--red);background:var(--red-bg)}
+  .ap-txt{flex:1;font-size:12px;line-height:1.5}
+  .ap-txt b{display:block;color:#b91c1c;margin-bottom:2px}
+  .ap-del{border:none;background:none;color:#9ca3af;cursor:pointer;font-size:12px;padding:2px}
+  .ap-del:hover{color:var(--red)}
+  .ap-empty{text-align:center;font-size:12px;color:var(--muted);padding:10px 0}
+  .ap-export{width:100%;margin-top:8px;background:#1f2430;color:#fff;border:none;border-radius:8px;padding:8px;font-size:12px;cursor:pointer}
+  .ann-editor{display:none;position:fixed;z-index:70;width:270px;background:#fff;border:1px solid var(--red);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .ann-editor.show{display:block}
+  .ed-title{font-size:11px;color:#b91c1c;font-weight:600;margin-bottom:4px}
+  .ann-editor textarea{width:100%;height:80px;border:1px solid var(--line);border-radius:6px;padding:6px;font-size:12px;resize:vertical;font-family:inherit;outline:none}
+  .ann-editor textarea:focus{border-color:var(--red)}
+  .ann-editor .hint{font-size:10px;color:var(--muted);margin-top:4px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1f2430;color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{background:#dc2626}
+
+  @media (max-width:900px){
+    .lane{flex-direction:column;gap:12px}
+    .lane-head{width:100%}
+    .map svg.wires,.lbl{display:none}
+    .node{width:100%}
+    .row{flex-direction:column;gap:10px}
+    .divider{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>3.3 主讲带练 · 分路线闯关 <small>线框思维导图 · 节点 = 关卡，连线 = 走向条件</small></h1>
+    </div>
+    <div class="toolbar">
+      <div class="ver-wrap">
+        <button class="ver-btn" id="verBtn">版本 v1</button>
+        <div class="ver-panel" id="verPanel"></div>
+      </div>
+    </div>
+  </header>
+  <div class="legend">
+    <span><i style="background:#1f2430"></i>起点</span>
+    <span><i style="background:var(--c4)"></i>判断</span>
+    <span><i style="background:var(--c1)"></i>错题清零 / 变式</span>
+    <span><i style="background:var(--c3)"></i>进阶题</span>
+    <span><i style="background:var(--c5)"></i>拓展题</span>
+    <span><i style="background:var(--red)"></i>中止</span>
+    <span><i style="background:var(--c2)"></i>结束</span>
+    <span class="ln" style="border-color:#16a34a"></span>答对 / 晋级
+    <span class="ln" style="border-color:#ef4444"></span>答错 / 降维 / 中止
+  </div>
+
+  <div class="map" id="map" data-name="整张闯关线框图">
+    <svg class="wires" id="wires"></svg>
+
+    <!-- ================= 路线 A ================= -->
+    <div class="lane la">
+      <div class="lane-head" data-name="路线A 标题">
+        <div class="lane-title">路线 A<small>核心课全对<br>或只错第 4 个进阶知识点</small></div>
+      </div>
+      <div class="lane-track">
+        <div class="stack">
+          <div class="node n-start" id="a-start" data-name="A 起点">
+            <div class="nt">开始闯关</div>
+            <div class="nd">基础扎实 → 跳过错题清零，直接攻坚</div>
+          </div>
+          <div class="vspace"></div>
+          <div class="node n-adv" id="a-s1" data-name="A Step1 进阶题">
+            <div class="nt">Step 1 · 难题攻坚</div>
+            <div class="nd">做 2 道进阶题：练习册剩余题 ×1 + 校内难题 ×1</div>
+          </div>
+          <div class="vspace-short"></div>
+          <div class="node n-judge" id="a-j1" data-name="A Step1 判定">
+            <div class="nt">做完了，结果？</div>
+            <div class="nd">全对 / 有错</div>
+          </div>
+
+          <div class="fork" id="a-fork1">
+            <div class="row-lbl">
+              <span class="lbl bad" id="a-l1l">有错 → 变式巩固</span>
+              <span class="lbl ok" id="a-l1r">全对 → 晋级拓展</span>
+            </div>
+            <div class="row">
+              <div class="col left">
+                <div class="node n-fix dashed" id="a-fix" data-name="A 变式题">
+                  <div class="nt">靶向变式题</div>
+                  <div class="nd">推对应知识点的变式题即时巩固；做完再判</div>
+                </div>
+              </div>
+              <div class="col right">
+                <div class="node n-ext" id="a-s2" data-name="A Step2 拓展题">
+                  <div class="nt">Step 2 · 能力上限探索</div>
+                  <div class="nd">再做 2 道拓展题</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vspace-short"></div>
+          <div class="node n-judge" id="a-j2" data-name="A Step2 判定">
+            <div class="nt">拓展题结果？</div>
+            <div class="nd">3 道题内出现错误即停</div>
+          </div>
+
+          <div class="fork" id="a-fork2">
+            <div class="row-lbl">
+              <span class="lbl bad" id="a-l2l">出错即停</span>
+              <span class="lbl ok" id="a-l2r">无错 → 退出</span>
+            </div>
+            <div class="row">
+              <div class="col left">
+                <div class="node n-stop" id="a-stop" data-name="A 中止">
+                  <div class="nt">⛔ 立即中止答题</div>
+                  <div class="nd">连续答错 2 个知识点共 4 道题</div>
+                </div>
+              </div>
+              <div class="col right">
+                <div class="node n-end" id="a-end" data-name="A 结束">
+                  <div class="nt">✅ 降维收尾 → 退出闯关</div>
+                  <div class="nd">拓展题一旦出错，推 1 道降维题，答对即退出</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider" data-name="分隔线"><span>路线 B：基础不稳 → 先清零再拔高</span></div>
+
+    <!-- ================= 路线 B ================= -->
+    <div class="lane lb">
+      <div class="lane-head" data-name="路线B 标题">
+        <div class="lane-title">路线 B<small>核心课必会题<br>知识点部分错 / 全错</small></div>
+      </div>
+      <div class="lane-track">
+        <div class="stack">
+          <div class="node n-start" id="b-start" data-name="B 起点">
+            <div class="nt">开始闯关</div>
+            <div class="nd">必会题有错 → 先把核心错题清零</div>
+          </div>
+          <div class="vspace"></div>
+          <div class="node n-fix" id="b-s1" data-name="B Step1 核心错题">
+            <div class="nt">Step 1 · 核心错题清零</div>
+            <div class="nd">先做核心课对应错题（原题）</div>
+          </div>
+          <div class="vspace-short"></div>
+          <div class="node n-judge" id="b-j1" data-name="B Step1 判定">
+            <div class="nt">做完了，结果？</div>
+            <div class="nd">答对进下一个知识点错题 / 答错降维</div>
+          </div>
+
+          <div class="fork" id="b-fork1">
+            <div class="row-lbl">
+              <span class="lbl bad" id="b-l1l">答错 → 降维</span>
+              <span class="lbl ok" id="b-l1r">答对 → 下一个错题</span>
+            </div>
+            <div class="row">
+              <div class="col left">
+                <div class="node n-fix dashed" id="b-down" data-name="B 降维题">
+                  <div class="nt">降维推送</div>
+                  <div class="nd">同题型但降低难度；做完再判</div>
+                </div>
+              </div>
+              <div class="col right">
+                <div class="node n-adv" id="b-s2" data-name="B Step2 进阶题">
+                  <div class="nt">Step 2 · 难题攻坚</div>
+                  <div class="nd">累计错题 &lt; 4 → 解锁进阶题（练习册剩余 + 校内难题）</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vspace-short"></div>
+          <div class="node n-judge" id="b-j2" data-name="B Step2 判定">
+            <div class="nt">进阶题结果？</div>
+            <div class="nd">全对晋级拓展 / 有错推变式</div>
+          </div>
+
+          <div class="fork" id="b-fork2">
+            <div class="row-lbl">
+              <span class="lbl bad" id="b-l2l">有错 → 变式巩固</span>
+              <span class="lbl ok" id="b-l2r">全对 → 晋级拓展</span>
+            </div>
+            <div class="row">
+              <div class="col left">
+                <div class="node n-fix dashed" id="b-var" data-name="B 变式题">
+                  <div class="nt">靶向变式题</div>
+                  <div class="nd">推对应知识点的变式题即时巩固</div>
+                </div>
+              </div>
+              <div class="col right">
+                <div class="node n-ext" id="b-s3" data-name="B Step3 拓展题">
+                  <div class="nt">Step 3 · 适度拔高</div>
+                  <div class="nd">前面全一次性通关 → 解锁拓展题</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vspace-short"></div>
+          <div class="node n-judge" id="b-j3" data-name="B Step3 判定">
+            <div class="nt">拓展题结果？</div>
+            <div class="nd">2 道题内出现错误即停</div>
+          </div>
+
+          <div class="fork" id="b-fork3">
+            <div class="row-lbl">
+              <span class="lbl bad" id="b-l3l">出错 → 中止</span>
+              <span class="lbl ok" id="b-l3r">无错 → 退出</span>
+            </div>
+            <div class="row">
+              <div class="col left">
+                <div class="node n-stop" id="b-stop" data-name="B 中止">
+                  <div class="nt">⛔ 立即中止答题</div>
+                  <div class="nd">连续答错 2 个知识点共 4 道题；系统提醒辅导老师重点标记并人工跟进</div>
+                </div>
+              </div>
+              <div class="col right">
+                <div class="node n-end" id="b-end" data-name="B 结束">
+                  <div class="nt">✅ 降维收尾 → 退出闯关</div>
+                  <div class="nd">拓展题若出错，推 1 道降低难度的题目，答对即退出</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote" data-name="底部说明">
+    <b>读图方式：</b>每条路线从上往下走，遇到紫色「结果？」节点分叉：<b>绿线 = 答对 / 晋级</b>，<b>红线 = 答错 / 降维 / 中止</b>，虚线节点 = 失败后的补救题。<br>
+    <b>A 与 B 的核心差异：</b>A 跳过错题清零直接攻坚进阶题；B 必须先把核心课错题做对（错了给降维题），再按「累计错题 &lt; 4」解锁进阶、再按「全一次性通关」解锁拓展。两条路线都用「拓展题出错 → 推降维题 → 答对退出」高光收尾，都以「连续错 2 个知识点共 4 题」为熔断线。
+  </div>
+</div>
+
+<div class="ann-panel" id="annPanel"></div>
+<div class="ann-editor" id="annEditor">
+  <div class="ed-title" id="edTitle"></div>
+  <textarea placeholder="写下要改的内容…"></textarea>
+  <div class="hint">回车保存 · Shift+回车换行 · Esc 取消（打字选字的回车不会误提交）</div>
+</div>
+<button class="ann-toggle" id="btnAnn">✏️ 批注模式</button>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var svg = document.getElementById('wires');
+  var map = document.getElementById('map');
+  var GREEN = '#16a34a', RED = '#ef4444', GRAY = '#9ca3af';
+  function $(id){ return document.getElementById(id); }
+  function box(el){ return el.getBoundingClientRect(); }
+  function cx(el){ var r = box(el); return r.left + r.width / 2; }
+  function cy(el){ var r = box(el); return r.top + r.height / 2; }
+  function top(el){ return box(el).top; }
+  function bottom(el){ return box(el).bottom; }
+  function left(el){ return box(el).left; }
+  function right(el){ return box(el).right; }
+
+  // 相对 map 容器坐标
+  function rel(){ var m = box(map); return { x: m.left, y: m.top }; }
+
+  function path(d, color, dash, width){
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', color);
+    p.setAttribute('stroke-width', width || 2);
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    if (dash) p.setAttribute('stroke-dasharray', dash);
+    svg.appendChild(p);
+    return p;
+  }
+  function arrowDown(x, y, color){
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    g.setAttribute('points', (x - 6) + ',' + (y - 9) + ' ' + (x + 6) + ',' + (y - 9) + ' ' + x + ',' + y);
+    g.setAttribute('fill', color);
+    svg.appendChild(g);
+  }
+  function arrowRight(x, y, color){
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    g.setAttribute('points', (x - 9) + ',' + (y - 6) + ' ' + (x - 9) + ',' + (y + 6) + ' ' + x + ',' + y);
+    g.setAttribute('fill', color);
+    svg.appendChild(g);
+  }
+  function vline(fromEl, toEl, color, dash){
+    var o = rel();
+    var x = cx(fromEl) - o.x, y1 = bottom(fromEl) - o.y, y2 = top(toEl) - o.y - 2;
+    path('M' + x + ' ' + y1 + ' V' + y2, color, dash);
+    arrowDown(x, y2 + 2, color);
+  }
+
+  // 判断节点底部中心 → 分叉到左右两列节点顶部
+  function forkTo(judgeEl, leftEl, rightEl, colorL, colorR){
+    var o = rel();
+    var x0 = cx(judgeEl) - o.x, y0 = bottom(judgeEl) - o.y;
+    var xl = cx(leftEl) - o.x,  yl = top(leftEl) - o.y - 2;
+    var xr = cx(rightEl) - o.x, yr = top(rightEl) - o.y - 2;
+    var my = y0 + (Math.max(yl, yr) - y0) / 2 - 6;
+    // 主干
+    path('M' + x0 + ' ' + y0 + ' V' + my, GRAY);
+    // 横向
+    path('M' + xl + ' ' + my + ' H' + xr, GRAY);
+    // 左分支
+    path('M' + xl + ' ' + my + ' V' + yl, colorL);
+    arrowDown(xl, yl + 2, colorL);
+    // 右分支
+    path('M' + xr + ' ' + my + ' V' + yr, colorR);
+    arrowDown(xr, yr + 2, colorR);
+  }
+  // 失败节点底部绕回判断节点（虚线，表示补救后重新判定）
+  function loopBack(fromEl, judgeEl, color){
+    var o = rel();
+    var x1 = cx(fromEl) - o.x, y1 = bottom(fromEl) - o.y;
+    var x2 = left(judgeEl) - o.x - 10, y2 = cy(judgeEl) - o.y;
+    path('M' + x1 + ' ' + y1 + ' V' + (y1 + 12) + ' H' + (x2 - 8) + ' V' + y2 + ' H' + (x2 - 2), color, '4 3');
+    arrowRight(x2 + 2, y2, color);
+  }
+
+  function draw(){
+    svg.innerHTML = '';
+    // ===== 路线 A =====
+    vline($('a-start'), $('a-s1'), GRAY);
+    vline($('a-s1'), $('a-j1'), GRAY);
+    forkTo($('a-j1'), $('a-fix'), $('a-s2'), RED, GREEN);
+    loopBack($('a-fix'), $('a-j1'), RED);
+    vline($('a-s2'), $('a-j2'), GRAY);
+    forkTo($('a-j2'), $('a-stop'), $('a-end'), RED, GREEN);
+
+    // ===== 路线 B =====
+    vline($('b-start'), $('b-s1'), GRAY);
+    vline($('b-s1'), $('b-j1'), GRAY);
+    forkTo($('b-j1'), $('b-down'), $('b-s2'), RED, GREEN);
+    loopBack($('b-down'), $('b-j1'), RED);
+    vline($('b-s2'), $('b-j2'), GRAY);
+    forkTo($('b-j2'), $('b-var'), $('b-s3'), RED, GREEN);
+    loopBack($('b-var'), $('b-j2'), RED);
+    vline($('b-s3'), $('b-j3'), GRAY);
+    forkTo($('b-j3'), $('b-stop'), $('b-end'), RED, GREEN);
+  }
+
+  var rt;
+  addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(draw, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  draw(); setTimeout(draw, 120); setTimeout(draw, 500);
+
+  // ---------- 版本 ----------
+  var VERSIONS = [{ v: 1, date: '2026-11-26', desc: '初版：3.3 分路线闯关改为节点 + 连线的线框图，A/B 两条泳道，绿线 = 晋级、红线 = 降维/中止、灰线 = 顺序流，虚线节点 = 补救题' }, { v: 2, date: '2026-11-26', desc: '改成自上而下的树状分叉：判断节点向下分左右两列，标签贴在分叉线上，补救题用虚线回环表示做完再判' }];
+  var verBtn = $('verBtn'), verPanel = $('verPanel');
+  verBtn.textContent = '版本 v' + VERSIONS[VERSIONS.length - 1].v;
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  verBtn.onclick = function(e){ e.stopPropagation(); verPanel.classList.toggle('show'); renderVer(); };
+  function renderVer(){
+    verPanel.innerHTML = '<div class="vp-title">版本历史</div>' + VERSIONS.slice().reverse().map(function(v){
+      return '<div class="vp-item"><b>v' + v.v + '</b><span>' + v.date + '</span><p>' + esc(v.desc) + '</p></div>';
+    }).join('');
+  }
+  document.addEventListener('click', function(e){ if (!e.target.closest('.ver-wrap')) verPanel.classList.remove('show'); });
+
+  // ---------- 批注层 ----------
+  var anns = [], annMode = false, curTarget = null;
+  var annBtn = $('btnAnn'), panel = $('annPanel');
+  var editor = $('annEditor'), ta = editor.querySelector('textarea'), edTitle = $('edTitle');
+
+  annBtn.onclick = function(){
+    annMode = !annMode;
+    document.body.classList.toggle('ann-mode', annMode);
+    annBtn.classList.toggle('on', annMode);
+    if (!annMode) { editor.classList.remove('show'); panel.classList.remove('show'); }
+    else { panel.classList.add('show'); toast('批注模式已开启：点击任意节点写下修改意见'); }
+  };
+
+  function renderAll(){
+    document.querySelectorAll('.ann-mark').forEach(function(m){ m.remove(); });
+    anns.forEach(function(a, i){
+      var m = document.createElement('div');
+      m.className = 'ann-mark'; m.textContent = i + 1;
+      m.onclick = function(e){ e.stopPropagation(); focusAnn(i); };
+      document.body.appendChild(m); a.mark = m;
+    });
+    repositionMarks();
+    var html = '<div class="ap-title">批注清单 <span>' + anns.length + '</span></div>';
+    if (anns.length) {
+      html += anns.map(function(a, i){
+        return '<div class="ap-item" data-i="' + i + '"><div class="ap-txt"><b>' + (i + 1) + '. ' + esc(a.name) + '</b>' + esc(a.txt) + '</div><button class="ap-del" data-i="' + i + '" title="删除">✕</button></div>';
+      }).join('');
+      html += '<button class="ap-export" id="annExport">📋 导出给 Claude（复制）</button>';
+    } else {
+      html += '<div class="ap-empty">还没有批注<br><small>点击页面上任意节点即可添加</small></div>';
+    }
+    panel.innerHTML = html;
+    panel.querySelectorAll('.ap-item').forEach(function(it){ it.onclick = function(){ focusAnn(+it.dataset.i); }; });
+    panel.querySelectorAll('.ap-del').forEach(function(d){ d.onclick = function(e){ e.stopPropagation(); anns.splice(+d.dataset.i, 1); renderAll(); }; });
+    var ex = panel.querySelector('#annExport'); if (ex) ex.onclick = exportAnn;
+  }
+
+  function focusAnn(i){
+    var a = anns[i]; if (!a) return;
+    a.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    a.target.classList.remove('ann-flash'); void a.target.offsetWidth; a.target.classList.add('ann-flash');
+    panel.querySelectorAll('.ap-item').forEach(function(it){ it.classList.toggle('active', +it.dataset.i === +i); });
+    setTimeout(repositionMarks, 50);
+  }
+
+  function repositionMarks(){
+    anns.forEach(function(a){
+      if (!a.mark) return;
+      var r = a.target.getBoundingClientRect();
+      if (!r.width) { a.mark.style.display = 'none'; return; }
+      a.mark.style.display = 'flex';
+      a.mark.style.left = (scrollX + r.right - 10) + 'px';
+      a.mark.style.top = (scrollY + r.top - 10) + 'px';
+    });
+  }
+  addEventListener('scroll', repositionMarks, { passive: true });
+
+  document.addEventListener('click', function(e){
+    if (!annMode) return;
+    var t = e.target;
+    if (editor.contains(t) || panel.contains(t) || t === annBtn || t.closest('.ann-mark') || t.closest('.ver-wrap')) return;
+    var el = t.closest('[data-name]');
+    if (!el) { editor.classList.remove('show'); return; }
+    openEditor(el);
+  });
+
+  function openEditor(el){
+    curTarget = el;
+    edTitle.textContent = '批注：「' + el.dataset.name + '」';
+    var exist = anns.find(function(a){ return a.target === el; });
+    ta.value = exist ? exist.txt : '';
+    editor.classList.add('show');
+    var r = el.getBoundingClientRect();
+    editor.style.left = Math.max(10, Math.min(r.left, innerWidth - 290)) + 'px';
+    editor.style.top = Math.max(10, Math.min(r.bottom + 6, innerHeight - 190)) + 'px';
+    setTimeout(function(){ ta.focus(); }, 0);
+  }
+
+  ta.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); saveAnn(); }
+    if (e.key === 'Escape') { e.preventDefault(); editor.classList.remove('show'); }
+  });
+
+  function saveAnn(){
+    var txt = ta.value.trim(); if (!txt || !curTarget) return;
+    var name = curTarget.dataset.name;
+    var exist = anns.find(function(a){ return a.target === curTarget; });
+    if (exist) exist.txt = txt; else anns.push({ name: name, txt: txt, target: curTarget });
+    editor.classList.remove('show');
+    renderAll();
+    toast('✅ 已保存批注');
+  }
+
+  function exportAnn(){
+    if (!anns.length) return;
+    var text = '请按以下批注修改「3.3 分路线闯关思维导图」（文件 ~/voice-ui-demos/xc-mindmap-3-3.html）：\n\n' +
+      anns.map(function(a, i){ return (i + 1) + '. 【' + a.name + '】' + a.txt; }).join('\n');
+    copyText(text);
+  }
+
+  function copyText(text){
+    var done = function(){ toast('✅ 已复制，回对话框 Cmd/Ctrl+V 粘贴'); };
+    var fail = function(){ toast('❌ 复制失败，请重试', true); };
+    function fallback(){
+      var t = document.createElement('textarea');
+      t.value = text; t.style.position = 'fixed'; t.style.left = '-9999px';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy') ? done() : fail(); } catch (err) { fail(); }
+      t.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  }
+
+  var toastTimer, toastEl = $('toast');
+  function toast(msg, err){
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('err', !!err);
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
