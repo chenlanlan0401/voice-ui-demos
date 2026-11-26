@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行程问题教学策略 · 思维导图</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --paper:#ffffff; --ink:#1f2430; --muted:#6b7280; --line:#d9dde8;
+    --c1:#3b82f6; --c1-bg:#eff6ff; --c1-bd:#bfdbfe;
+    --c2:#10b981; --c2-bg:#ecfdf5; --c2-bd:#a7f3d0;
+    --c3:#f59e0b; --c3-bg:#fffbeb; --c3-bd:#fde68a;
+    --c4:#8b5cf6; --c5:#ec4899; --c5-bg:#fdf2f8; --c5-bd:#fbcfe8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:32px 20px 90px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+  h1{font-size:26px;font-weight:700;letter-spacing:.5px}
+  h1 small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:4px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 18px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .toolbar > button{font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
+  .toolbar > button:hover{border-color:#9aa3b5}
+
+  /* ---------- 树结构 ---------- */
+  .tree{display:flex;flex-direction:column;gap:14px}
+  .root{background:linear-gradient(135deg,#1f2430,#374151);color:#fff;border-radius:14px;padding:18px 24px;text-align:center;box-shadow:0 6px 20px rgba(31,36,48,.18)}
+  .root .kicker{font-size:11px;letter-spacing:3px;opacity:.75;margin-bottom:4px}
+  .root h2{font-size:20px;font-weight:700}
+  .root p{font-size:13px;opacity:.8;margin-top:4px}
+
+  .branch{border-radius:14px;padding:14px 16px 16px;border:1px solid}
+  .b1{background:var(--c1-bg);border-color:var(--c1-bd)}
+  .b2{background:var(--c2-bg);border-color:var(--c2-bd)}
+  .b3{background:var(--c3-bg);border-color:var(--c3-bd)}
+
+  .bhead{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+  .bhead .num{font-size:12px;font-weight:700;color:#fff;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .b1 .num{background:var(--c1)} .b2 .num{background:var(--c2)} .b3 .num{background:var(--c3)}
+  .bhead .title{font-size:17px;font-weight:700}
+  .bhead .sub{font-size:12px;color:var(--muted);margin-left:auto;flex-shrink:0}
+  .bhead .chev{font-size:12px;color:var(--muted);margin-left:6px;transition:transform .2s;flex-shrink:0}
+  .branch.collapsed .chev{transform:rotate(-90deg)}
+  .branch.collapsed .body{display:none}
+
+  .body{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+  .sec{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid rgba(0,0,0,.05);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .sec h3{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sec h3 small{font-weight:400;color:var(--muted);font-size:12px}
+  .tag{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;color:#fff}
+  .t1{background:var(--c1)} .t2{background:var(--c2)} .t3{background:var(--c3)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 10px;border-bottom:1px solid #eef0f5;text-align:left;vertical-align:top}
+  th{background:#f9fafb;font-weight:600;color:#374151;font-size:12px}
+  tr:last-child td{border-bottom:none}
+  td.k{font-weight:600;white-space:nowrap}
+
+  .nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .node{background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+  .node b{display:block;font-size:13px;margin-bottom:2px}
+  .node span{font-size:12px;color:var(--muted)}
+  .node.accent{border-color:var(--c1);background:var(--c1-bg)}
+  .node.accent b{color:var(--c1)}
+
+  .flow{display:flex;align-items:stretch;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px}
+  .step b{display:block;font-size:13px;margin-bottom:3px}
+  .step small{color:var(--muted)}
+  .arrow{display:flex;align-items:center;padding:0 8px;color:#9aa3b5;font-size:16px;flex-shrink:0}
+
+  .routes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .route{background:#f9fafb;border-radius:12px;border:1px solid var(--line);padding:14px}
+  .route h4{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .route h4 .badge{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600}
+  .ra .badge{background:#dcfce7;color:#166534}
+  .rb .badge{background:#fee2e2;color:#991b1b}
+  .rstep{margin-top:10px;padding-left:12px;border-left:3px solid var(--line)}
+  .ra .rstep{border-color:#86efac}
+  .rb .rstep{border-color:#fca5a5}
+  .rstep h5{font-size:13px;font-weight:700;margin-bottom:4px}
+  .rstep ul{list-style:none;font-size:12px;color:#374151}
+  .rstep li{padding:2px 0 2px 14px;position:relative}
+  .rstep li::before{content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:#cbd5e1}
+  .rstep li.ok::before{background:#10b981}
+  .rstep li.bad::before{background:#ef4444}
+  .rstep li.stop::before{background:#f97316}
+
+  .timeline{display:flex;flex-direction:column}
+  .tl-item{display:grid;grid-template-columns:110px 1fr;gap:14px;font-size:13px;position:relative;padding-bottom:14px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item::before{content:"";position:absolute;left:118px;top:8px;bottom:-2px;width:2px;background:#e5e7eb}
+  .tl-item:last-child::before{display:none}
+  .tl-time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px;text-align:right;padding-top:3px}
+  .tl-main{padding-left:16px}
+  .tl-main b{display:block;font-size:13px}
+  .dl{font-size:12px;color:#374151;margin-top:3px}
+  .dl .q{color:#1d4ed8;font-weight:600}
+  .dl .a{color:#047857;font-weight:600}
+  .dl .f{color:#b91c1c;font-weight:600}
+  .dl .w{color:#92400e}
+
+  .lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .lv-item{background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px}
+  .lv-item b{display:block;font-size:13px;margin-bottom:2px;color:#374151}
+  .lv-item span{color:var(--muted)}
+  .lv-item.x{border-color:var(--c5-bd);background:var(--c5-bg)}
+
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  .footnote{font-size:12px;color:var(--muted);margin-top:18px;text-align:center}
+
+  /* ---------- 版本 ---------- */
+  .ver-wrap{position:relative}
+  .ver-btn{background:var(--c4);color:#fff;border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(139,92,246,.35)}
+  .ver-panel{display:none;position:absolute;right:0;top:calc(100% + 6px);width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:60}
+  .ver-panel.show{display:block}
+  .vp-title{font-size:12px;font-weight:700;color:#6d28d9;margin-bottom:8px}
+  .vp-item{position:relative;padding:0 0 10px 14px;border-left:2px solid #ddd6fe;margin-left:4px}
+  .vp-item:last-child{padding-bottom:0}
+  .vp-item b{font-size:12px;color:#6d28d9}
+  .vp-item span{font-size:11px;color:var(--muted);margin-left:6px}
+  .vp-item p{font-size:12px;color:#374151;margin-top:2px}
+
+  /* ---------- 批注层 ---------- */
+  .ann-toggle{position:fixed;right:16px;bottom:16px;z-index:60;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+  .ann-toggle.on{background:#ef4444;color:#fff;border-color:#ef4444}
+  body.ann-mode [data-name]{cursor:crosshair}
+  body.ann-mode [data-name]:hover{outline:2px dashed #ef4444;outline-offset:3px}
+  .ann-mark{position:absolute;z-index:50;width:22px;height:22px;border-radius:50%;background:#ef4444;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(239,68,68,.4);cursor:pointer}
+  .ann-flash{animation:flash 1.2s ease}
+  @keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 6px rgba(239,68,68,.25)}}
+  .ann-panel{display:none;position:fixed;right:16px;bottom:60px;width:300px;max-height:55vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:60}
+  .ann-panel.show{display:block}
+  .ap-title{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .ap-title span{background:#fee2e2;color:#b91c1c;border-radius:999px;padding:0 8px;font-size:11px}
+  .ap-item{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .ap-item:hover{background:#f9fafb}
+  .ap-item.active{border-color:#ef4444;background:#fef2f2}
+  .ap-txt{flex:1;font-size:12px;line-height:1.5}
+  .ap-txt b{display:block;color:#b91c1c;margin-bottom:2px}
+  .ap-del{border:none;background:none;color:#9ca3af;cursor:pointer;font-size:12px;padding:2px}
+  .ap-del:hover{color:#ef4444}
+  .ap-empty{text-align:center;font-size:12px;color:var(--muted);padding:10px 0}
+  .ap-export{width:100%;margin-top:8px;background:#1f2430;color:#fff;border:none;border-radius:8px;padding:8px;font-size:12px;cursor:pointer}
+  .ann-editor{display:none;position:fixed;z-index:70;width:270px;background:#fff;border:1px solid #ef4444;border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .ann-editor.show{display:block}
+  .ed-title{font-size:11px;color:#b91c1c;font-weight:600;margin-bottom:4px}
+  .ann-editor textarea{width:100%;height:80px;border:1px solid var(--line);border-radius:6px;padding:6px;font-size:12px;resize:vertical;font-family:inherit;outline:none}
+  .ann-editor textarea:focus{border-color:#ef4444}
+  .ann-editor .hint{font-size:10px;color:var(--muted);margin-top:4px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1f2430;color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{background:#dc2626}
+
+  @media (max-width:800px){
+    .routes{grid-template-columns:1fr}
+    .lv{grid-template-columns:1fr 1fr}
+    .tl-item{grid-template-columns:80px 1fr}
+    .tl-item::before{left:88px}
+    .bhead .sub{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>行程问题 · 教学策略思维导图 <small>来源：石墨文档《行程初识》课程策略 · 按原文结构整理，保留原意</small></h1>
+    </div>
+    <div class="toolbar">
+      <button id="btnExpand">全部展开</button>
+      <button id="btnCollapse">全部收起</button>
+      <div class="ver-wrap">
+        <button class="ver-btn" id="verBtn">版本 v1</button>
+        <div class="ver-panel" id="verPanel"></div>
+      </div>
+    </div>
+  </header>
+  <div class="legend">
+    <span><i style="background:var(--c1)"></i>一、核心课</span>
+    <span><i style="background:var(--c2)"></i>二、核心课后追踪</span>
+    <span><i style="background:var(--c3)"></i>三、带练课</span>
+    <span><i style="background:var(--c5)"></i>拓展关（校内附加题）</span>
+  </div>
+
+  <div class="tree">
+    <!-- 根节点 -->
+    <div class="root" data-name="主题根节点">
+      <div class="kicker">行 程 初 识</div>
+      <h2>行程问题 · 讲练考一体化策略</h2>
+      <p>核心课（讲练节奏）→ 课后追踪（学情报告 + 订正）→ 带练课（辅导 + 猿小助回顾 + 主讲分路线闯关）</p>
+    </div>
+
+    <!-- ================= 一、核心课 ================= -->
+    <div class="branch b1" data-name="分支一：核心课">
+      <div class="bhead"><span class="num">一</span><span class="title">核心课</span><span class="sub">3 课时 · 4 道例题 · 每课时配一组必会题</span><span class="chev">▼</span></div>
+      <div class="body">
+
+        <div class="sec" data-name="1.1 讲练节奏表">
+          <h3><span class="tag t1">1.1</span>随堂学练册内容 &amp; 讲练节奏</h3>
+          <table>
+            <thead><tr><th>课时</th><th>讲 · 例题</th><th>练 · 独立练习（必会题）</th></tr></thead>
+            <tbody>
+              <tr><td class="k">第 1 课时</td><td>例题 1 · 行程基本公式应用</td><td>第 1 课时必会题</td></tr>
+              <tr><td class="k">第 2 课时</td><td>例题 2 · 行程往返问题<br>例题 3 · 行程中故障问题</td><td>第 2 课时必会题</td></tr>
+              <tr><td class="k">第 3 课时</td><td>例题 4 · 行程的信息筛选题（新题型）</td><td>第 3 课时必会题</td></tr>
+            </tbody>
+          </table>
+          <div class="note">讲练循环：每个课时「讲例题 → 立刻做对应独立练习」。例题 4 是新题型，也是路线 A 中"只错它"仍可走高阶路线的进阶点。</div>
+        </div>
+
+        <div class="sec" data-name="1.2 AI 语音主观题配置">
+          <h3><span class="tag t1">1.2</span>AI 语音主观题 · 配置位置</h3>
+          <div class="nodes">
+            <div class="node accent"><b>放在哪</b><span>做第 3 道例题「行程故障问题」的位置</span></div>
+            <div class="node accent"><b>孩子要说什么</b><span>先说出思路 + 核心数量关系</span></div>
+            <div class="node accent"><b>核心数量关系</b><span>后半程的路程 ÷ 后半程的时间 = 后半程的速度</span></div>
+            <div class="node accent"><b>时间紧做不完</b><span>用语音是否三星，判断这道必会题是否掌握</span></div>
+          </div>
+        </div>
+
+        <div class="sec" data-name="1.3 下课后书本完成情况">
+          <h3><span class="tag t1">1.3</span>下课后 · 书本完成情况</h3>
+          <div class="nodes">
+            <div class="node"><b>目标</b><span>书本基本写满</span></div>
+            <div class="node"><b>底线</b><span>最多遗留 2 道练习题未完成</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= 二、核心课后追踪 ================= -->
+    <div class="branch b2" data-name="分支二：核心课后追踪">
+      <div class="bhead"><span class="num">二</span><span class="title">核心课后追踪</span><span class="sub">推学情报告 + 练习册订正</span><span class="chev">▼</span></div>
+      <div class="body">
+
+        <div class="sec" data-name="2.1 学情报告推送">
+          <h3><span class="tag t2">2.1</span>课后向家长推送学情报告</h3>
+          <div class="nodes">
+            <div class="node"><b>① 本节课参与情况</b><span>课堂表现与投入度</span></div>
+            <div class="node"><b>② 高光时刻</b><span>本节课的亮点瞬间</span></div>
+            <div class="node"><b>③ 个性化建议</b><span>针对孩子的后续建议</span></div>
+          </div>
+        </div>
+
+        <div class="sec" data-name="2.2 练习册上传与订正">
+          <h3><span class="tag t2">2.2</span>练习册拍照上传 → 批改 → 订正</h3>
+          <div class="flow">
+            <div class="step"><b>拍照上传</b><small>练习册第 1、2、3 道题上传 APP</small></div>
+            <div class="arrow">→</div>
+            <div class="step"><b>辅导批改</b><small>错误的题由辅导老师批改反馈</small></div>
+            <div class="arrow">→</div>
+            <div class="step"><b>订正</b><small>孩子根据反馈订正错题</small></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= 三、带练课 ================= -->
+    <div class="branch b3" data-name="分支三：带练课">
+      <div class="bhead"><span class="num">三</span><span class="title">带练课</span><span class="sub">辅导 10 分钟 → 猿小助 3 分钟 → 主讲分路线闯关</span><span class="chev">▼</span></div>
+      <div class="body">
+
+        <div class="sec" data-name="3.1 辅导环节">
+          <h3><span class="tag t3">3.1</span>辅导环节（前 10 分钟）</h3>
+          <div class="nodes">
+            <div class="node"><b>定位</b><span>计算课</span></div>
+            <div class="node"><b>形式</b><span>学生计算接龙 PK 赛</span></div>
+          </div>
+        </div>
+
+        <div class="sec" data-name="3.2 猿小助个性化回顾">
+          <h3><span class="tag t3">3.2</span>猿小助个性化回顾（3 分钟）<small>针对个人薄弱点总结反馈 · 以「往返 + 故障都不稳」的孩子为例</small></h3>
+          <div class="timeline">
+            <div class="tl-item" data-name="小助 0:00–0:35 学情反馈">
+              <div class="tl-time">0:00–0:35</div>
+              <div class="tl-main"><b>学情反馈</b>
+                <div class="dl"><span class="w">小助：</span>"XXX，你好，我是猿小助！上一讲《行程初识》，基本公式和信息筛选题你做得不错。往返问题和故障问题还有些不稳定，今天我们就重点练这两块。开始前，我们先一起找找做题时最需要注意的地方！"</div>
+              </div>
+            </div>
+            <div class="tl-item" data-name="小助 0:35–1:20 往返问题互动">
+              <div class="tl-time">0:35–1:20</div>
+              <div class="tl-main"><b>往返问题互动</b>
+                <div class="dl"><span class="q">提问：</span>"沿原路去学校再返回，去程和返程的路程一样吗？速度一定一样吗？你可以点选，也可以说给我听。"<span class="w">（等待约 10 秒）</span></div>
+                <div class="dl"><span class="a">答对：</span>"对，路程一样，但速度不一定一样！所以去程、返程的时间要分别考虑。"</div>
+                <div class="dl"><span class="f">答错/未答：</span>"想想'沿原路返回'，走过的距离没有变，但去和回可以走得快慢不同。做题时，我们把两段的信息分开整理。"</div>
+              </div>
+            </div>
+            <div class="tl-item" data-name="小助 1:20–2:10 故障问题互动">
+              <div class="tl-time">1:20–2:10</div>
+              <div class="tl-main"><b>故障问题互动</b>
+                <div class="dl"><span class="q">提问：</span>"一辆车停下来修了 10 分钟，这 10 分钟里，它有没有继续向前行驶？这段时间应不应该直接当作行驶时间？"<span class="w">（等待约 10 秒）</span></div>
+                <div class="dl"><span class="a">答对：</span>"没错，维修时没有向前行驶。计算速度时，要先分清实际行驶时间和故障耽误的时间。"</div>
+                <div class="dl"><span class="f">答错/未答：</span>"车停下来维修时没有前进，所以维修时间和行驶时间要分开看。等会儿读题时，记得把这两种时间找出来。"</div>
+              </div>
+            </div>
+            <div class="tl-item" data-name="小助 2:10–2:35 明确练习目标">
+              <div class="tl-time">2:10–2:35</div>
+              <div class="tl-main"><b>明确练习目标</b>
+                <div class="dl"><span class="w">小助：</span>"今天我们带着两个小目标去练：往返问题，分清去程和返程；故障问题，分清行驶时间和停留时间。准备好了吗？点击'准备好了'，我们一起出发！"<span class="w">（等待点击）</span></div>
+              </div>
+            </div>
+            <div class="tl-item" data-name="小助 2:35–3:00 交给主讲">
+              <div class="tl-time">2:35–3:00</div>
+              <div class="tl-main"><b>交给主讲</b>
+                <div class="dl"><span class="w">小助：</span>"接下来，主讲老师会带你进入针对性的练习。先自己读题、动笔，把刚才的方法用起来；需要帮助时，我也会在旁边陪你。现在带上《随堂学练册》和笔，跟着主讲老师一起开始今天的闯关吧！"</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec" data-name="3.3 主讲带练 · 分路线闯关">
+          <h3><span class="tag t3">3.3</span>主讲带练 · 按核心课表现分路线闯关</h3>
+          <div class="routes">
+            <div class="route ra" data-name="路线 A（核心课全对 / 只错进阶点）">
+              <h4>路线 A <span class="badge">核心课全对 · 或只错第 4 个进阶知识点</span></h4>
+              <div class="rstep"><h5>Step 1 · 难题攻坚 + 变式巩固</h5>
+                <ul>
+                  <li>先做 2 道进阶题：1 道练习册剩余题 + 1 道校内难题</li>
+                  <li class="ok">全对 → 直接晋级下一关拓展题</li>
+                  <li class="bad">出现错题 → 靶向推送对应知识点的变式题即时巩固</li>
+                  <li class="stop">连续答错 2 个知识点共 4 道题 → 立即中止答题</li>
+                </ul>
+              </div>
+              <div class="rstep"><h5>Step 2 · 能力上限探索 + 降维兜底收尾</h5>
+                <ul>
+                  <li>再做 2 道拓展题</li>
+                  <li class="stop">止损原则：3 道题中出现错误即刻停止（摸到能力天花板就停，不盲目刷难题）</li>
+                  <li class="ok">高光收尾：拓展题一旦出错，系统推送 1 道拓展题降维题，答对即顺利退出闯关</li>
+                </ul>
+              </div>
+            </div>
+            <div class="route rb" data-name="路线 B（必会题部分错 / 全错）">
+              <h4>路线 B <span class="badge">核心课必会题知识点部分错 / 全错</span></h4>
+              <div class="rstep"><h5>Step 1 · 核心错题清零</h5>
+                <ul>
+                  <li>先做核心课对应错题</li>
+                  <li class="ok">答对 → 顺利进入下一知识点错题</li>
+                  <li class="bad">答错 → 降维推送同题型但降低难度的题目</li>
+                  <li class="stop">连续答错 2 个知识点共 4 道题 → 立即中止（系统提醒辅导老师重点标记并人工跟进）</li>
+                </ul>
+              </div>
+              <div class="rstep"><h5>Step 2 · 难题攻坚 + 变式巩固</h5>
+                <ul>
+                  <li>前面累计错题 &lt; 4 → 解锁进阶题（1 道练习册剩余题 + 1 道校内难题）</li>
+                  <li class="ok">全对 → 直接晋级下一关拓展题</li>
+                  <li class="bad">出现错题 → 靶向推送对应知识点的变式题即时巩固</li>
+                  <li class="stop">累计错题达到 4 题 → 终止答题</li>
+                </ul>
+              </div>
+              <div class="rstep"><h5>Step 3 · 适度拔高 + 降维兜底收尾</h5>
+                <ul>
+                  <li>前面全一次性通关 → 解锁拓展题</li>
+                  <li class="stop">止损熔断：2 道题中出现错误即停止</li>
+                  <li class="ok">高光收尾：拓展题若出错，推送 1 道降低难度的题目，答对即退出闯关</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec" data-name="3.4 关卡总览">
+          <h3><span class="tag t3">3.4</span>关卡总览 <small>关卡类型：初始题（与原必会题难度一致）→ 错了给变式题（一般比原题简单）</small></h3>
+          <div class="lv">
+            <div class="lv-item" data-name="第一关 行程基本公式"><b>第一关</b><span>行程基本公式</span></div>
+            <div class="lv-item" data-name="第二关 行程往返问题"><b>第二关</b><span>行程往返问题</span></div>
+            <div class="lv-item" data-name="第三关 行程中的故障问题"><b>第三关</b><span>行程中的故障问题</span></div>
+            <div class="lv-item" data-name="第四关 行程的信息筛选题"><b>第四关</b><span>行程的信息筛选题 · 地图/限速类新考法</span></div>
+            <div class="lv-item" data-name="进阶1 练习册剩余"><b>进阶 1</b><span>练习册剩余题</span></div>
+            <div class="lv-item" data-name="进阶2 校内难题"><b>进阶 2</b><span>校内难题</span></div>
+            <div class="lv-item x" data-name="拓展1 回声问题"><b>拓展 1 · 校内附加题</b><span>回声问题（跨学科）</span></div>
+            <div class="lv-item x" data-name="拓展2 平均速度问题"><b>拓展 2 · 校内附加题</b><span>平均速度问题</span></div>
+          </div>
+        </div>
+
+        <div class="sec" data-name="3.5 示例答题路径">
+          <h3><span class="tag t3">3.5</span>示例答题路径 <small>核心课错了必会 2（往返）+ 必会 3（故障）的孩子</small></h3>
+          <div class="timeline">
+            <div class="tl-item" data-name="路径① 第一关 往返填空题">
+              <div class="tl-time">① 第一关</div>
+              <div class="tl-main"><b>往返问题 · 填空题</b>
+                <div class="dl">小助复习完后进入第一关，做往返问题的填空题。<span class="a">答对 → 进入下一关。</span></div>
+              </div>
+            </div>
+            <div class="tl-item" data-name="路径② 第二关 练习册第 4 题">
+              <div class="tl-time">② 第二关</div>
+              <div class="tl-main"><b>练习册第 4 题</b>
+                <div class="dl"><span class="f">答错 → 做一道该题的变式题</span>（比原题简单）。<span class="a">变式题答对 →</span> 因前面只错 1 道、未连续错 4 道，<b>可以开启拓展关，进入附加题挑战</b>。</div>
+              </div>
+            </div>
+            <div class="tl-item" data-name="路径③ 第三关 回声问题">
+              <div class="tl-time">③ 第三关</div>
+              <div class="tl-main"><b>拓展 · 回声问题（跨学科）</b>
+                <div class="dl"><span class="q">求助锦囊：</span>"接收到回音就像人往返走路，16 秒是指声音去和回一共花的时间，相当于 16 秒声音走了两段山谷的深度。"</div>
+                <div class="dl"><span class="a">答对 → 进入下一关。</span></div>
+              </div>
+            </div>
+            <div class="tl-item" data-name="路径④ 第四关 平均速度问题">
+              <div class="tl-time">④ 第四关</div>
+              <div class="tl-main"><b>拓展 · 平均速度问题</b>
+                <div class="dl"><span class="q">求助锦囊：</span>"往返的平均速度 = 往返的总路程 ÷ 往返的总时间；第一步可以先求出返回所花的时间，第二步再算平均速度哦。"</div>
+                <div class="dl"><span class="f">答错 → 推送一道简单的变式题（公式直接给出）。</span></div>
+              </div>
+            </div>
+            <div class="tl-item" data-name="路径⑤ 本轮结束">
+              <div class="tl-time">⑤ 结束</div>
+              <div class="tl-main"><b>本轮个性化结束</b>
+                <div class="dl">做完无论对错，本轮个性化结束。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">整理说明：原文「讲练节奏」表格被压扁，课时与例题的对应关系按原文顺序推断；其余内容与原文一致。点击各分支标题可折叠，右下角可开启批注模式。</div>
+</div>
+
+<!-- 版本 / 批注层 UI -->
+<div class="ann-panel" id="annPanel"></div>
+<div class="ann-editor" id="annEditor">
+  <div class="ed-title" id="edTitle"></div>
+  <textarea placeholder="写下要改的内容…"></textarea>
+  <div class="hint">回车保存 · Shift+回车换行 · Esc 取消（打字选字的回车不会误提交）</div>
+</div>
+<button class="ann-toggle" id="btnAnn">✏️ 批注模式</button>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // ---------- 折叠 ----------
+  var branches = Array.prototype.slice.call(document.querySelectorAll('.branch'));
+  document.querySelectorAll('.bhead').forEach(function(h){
+    h.addEventListener('click', function(){
+      if (document.body.classList.contains('ann-mode')) return;
+      h.closest('.branch').classList.toggle('collapsed');
+      repositionMarks();
+    });
+  });
+  document.getElementById('btnExpand').onclick = function(){ branches.forEach(function(b){ b.classList.remove('collapsed'); }); repositionMarks(); };
+  document.getElementById('btnCollapse').onclick = function(){ branches.forEach(function(b){ b.classList.add('collapsed'); }); repositionMarks(); };
+
+  // ---------- 版本 ----------
+  var VERSIONS = [{ v: 1, date: '2026-11-26', desc: '初版：按石墨文档整理为核心课 / 课后追踪 / 带练课三大分支，含猿小助 3 分钟时间轴、A/B 闯关路线、关卡总览与示例路径' }];
+  var verBtn = document.getElementById('verBtn'), verPanel = document.getElementById('verPanel');
+  verBtn.textContent = '版本 v' + VERSIONS[VERSIONS.length - 1].v;
+  verBtn.onclick = function(e){ e.stopPropagation(); verPanel.classList.toggle('show'); renderVer(); };
+  function renderVer(){
+    verPanel.innerHTML = '<div class="vp-title">版本历史</div>' + VERSIONS.slice().reverse().map(function(v){
+      return '<div class="vp-item"><b>v' + v.v + '</b><span>' + v.date + '</span><p>' + esc(v.desc) + '</p></div>';
+    }).join('');
+  }
+  document.addEventListener('click', function(e){ if (!e.target.closest('.ver-wrap')) verPanel.classList.remove('show'); });
+
+  // ---------- 批注层 ----------
+  var anns = [], annMode = false, curTarget = null;
+  var annBtn = document.getElementById('btnAnn'), panel = document.getElementById('annPanel');
+  var editor = document.getElementById('annEditor'), ta = editor.querySelector('textarea'), edTitle = document.getElementById('edTitle');
+
+  annBtn.onclick = function(){
+    annMode = !annMode;
+    document.body.classList.toggle('ann-mode', annMode);
+    annBtn.classList.toggle('on', annMode);
+    if (!annMode) { editor.classList.remove('show'); panel.classList.remove('show'); }
+    else { panel.classList.add('show'); toast('批注模式已开启：点击任意模块写下修改意见'); }
+  };
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+
+  function renderAll(){
+    document.querySelectorAll('.ann-mark').forEach(function(m){ m.remove(); });
+    anns.forEach(function(a, i){
+      var m = document.createElement('div');
+      m.className = 'ann-mark'; m.textContent = i + 1;
+      m.onclick = function(e){ e.stopPropagation(); focusAnn(i); };
+      document.body.appendChild(m); a.mark = m;
+    });
+    repositionMarks();
+    var html = '<div class="ap-title">批注清单 <span>' + anns.length + '</span></div>';
+    if (anns.length) {
+      html += anns.map(function(a, i){
+        return '<div class="ap-item" data-i="' + i + '"><div class="ap-txt"><b>' + (i + 1) + '. ' + esc(a.name) + '</b>' + esc(a.txt) + '</div><button class="ap-del" data-i="' + i + '" title="删除">✕</button></div>';
+      }).join('');
+      html += '<button class="ap-export" id="annExport">📋 导出给 Claude（复制）</button>';
+    } else {
+      html += '<div class="ap-empty">还没有批注<br><small>点击页面上带虚线框的模块即可添加</small></div>';
+    }
+    panel.innerHTML = html;
+    panel.querySelectorAll('.ap-item').forEach(function(it){ it.onclick = function(){ focusAnn(+it.dataset.i); }; });
+    panel.querySelectorAll('.ap-del').forEach(function(d){ d.onclick = function(e){ e.stopPropagation(); anns.splice(+d.dataset.i, 1); renderAll(); }; });
+    var ex = panel.querySelector('#annExport'); if (ex) ex.onclick = exportAnn;
+  }
+
+  function focusAnn(i){
+    var a = anns[i]; if (!a) return;
+    var br = a.target.closest('.branch.collapsed'); if (br) br.classList.remove('collapsed');
+    a.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    a.target.classList.remove('ann-flash'); void a.target.offsetWidth; a.target.classList.add('ann-flash');
+    panel.querySelectorAll('.ap-item').forEach(function(it){ it.classList.toggle('active', +it.dataset.i === +i); });
+    setTimeout(repositionMarks, 50);
+  }
+
+  function repositionMarks(){
+    anns.forEach(function(a){
+      if (!a.mark) return;
+      var r = a.target.getBoundingClientRect();
+      if (!r.width) { a.mark.style.display = 'none'; return; }
+      a.mark.style.display = 'flex';
+      a.mark.style.left = (scrollX + r.right - 10) + 'px';
+      a.mark.style.top = (scrollY + r.top - 10) + 'px';
+    });
+  }
+  addEventListener('scroll', repositionMarks, { passive: true });
+  addEventListener('resize', repositionMarks);
+
+  document.addEventListener('click', function(e){
+    if (!annMode) return;
+    var t = e.target;
+    if (editor.contains(t) || panel.contains(t) || t === annBtn || t.closest('.ann-mark') || t.closest('.ver-wrap')) return;
+    var el = t.closest('[data-name]');
+    if (!el) { editor.classList.remove('show'); return; }
+    openEditor(el);
+  });
+
+  function openEditor(el){
+    curTarget = el;
+    edTitle.textContent = '批注：「' + el.dataset.name + '」';
+    var exist = anns.find(function(a){ return a.target === el; });
+    ta.value = exist ? exist.txt : '';
+    editor.classList.add('show');
+    var r = el.getBoundingClientRect();
+    editor.style.left = Math.max(10, Math.min(r.left, innerWidth - 290)) + 'px';
+    editor.style.top = Math.max(10, Math.min(r.bottom + 6, innerHeight - 190)) + 'px';
+    setTimeout(function(){ ta.focus(); }, 0);
+  }
+
+  ta.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); saveAnn(); }
+    if (e.key === 'Escape') { e.preventDefault(); editor.classList.remove('show'); }
+  });
+
+  function saveAnn(){
+    var txt = ta.value.trim(); if (!txt || !curTarget) return;
+    var name = curTarget.dataset.name;
+    var exist = anns.find(function(a){ return a.target === curTarget; });
+    if (exist) exist.txt = txt; else anns.push({ name: name, txt: txt, target: curTarget });
+    editor.classList.remove('show');
+    renderAll();
+    toast('✅ 已保存批注');
+  }
+
+  function exportAnn(){
+    if (!anns.length) return;
+    var text = '请按以下批注修改「行程问题教学策略思维导图」（文件 ~/voice-ui-demos/xc-mindmap.html）：\n\n' +
+      anns.map(function(a, i){ return (i + 1) + '. 【' + a.name + '】' + a.txt; }).join('\n');
+    copyText(text);
+  }
+
+  function copyText(text){
+    var done = function(){ toast('✅ 已复制，回对话框 Cmd/Ctrl+V 粘贴'); };
+    var fail = function(){ toast('❌ 复制失败，请重试', true); };
+    function fallback(){
+      var t = document.createElement('textarea');
+      t.value = text; t.style.position = 'fixed'; t.style.left = '-9999px';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy') ? done() : fail(); } catch (err) { fail(); }
+      t.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  }
+
+  var toastTimer, toastEl = document.getElementById('toast');
+  function toast(msg, err){
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('err', !!err);
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
