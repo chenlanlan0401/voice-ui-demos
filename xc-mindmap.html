@@ -162,6 +162,23 @@
     .tl-item::before{left:88px}
     .bhead .sub{display:none}
   }
+.fm-map {background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 24px 32px;position:relative;overflow:hidden}.fm-map svg.fm-wires {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.fm-lane {display:flex;gap:40px;align-items:flex-start;position:relative;z-index:2}.fm-lane-head {width:150px;flex-shrink:0}.fm-lane-title {font-size:15px;font-weight:700;padding:10px 12px;border-radius:10px;border:1px solid}.fm-lane-title small {display:block;font-size:11px;font-weight:500;margin-top:2px;opacity:.85;line-height:1.5}.fm-la .fm-lane-title {background:#dcfce7;color:#166534;border-color:#bbf7d0}.fm-lb .fm-lane-title {background:#fee2e2;color:#991b1b;border-color:#fecaca}.fm-lane-track {flex:1;display:flex;flex-direction:column;min-width:0}.fm-stack {display:flex;flex-direction:column;align-items:center}.fm-vspace {height:34px;width:2px;background:#cbd5e1}.fm-vspace-short {height:22px;width:2px;background:#cbd5e1}.fm-row {display:flex;align-items:flex-start;width:100%;gap:40px}.fm-row .fm-col {flex:1;display:flex;justify-content:center}.fm-row .fm-col.fm-left {justify-content:flex-end;padding-right:40px}.fm-row .fm-col.fm-right {justify-content:flex-start;padding-left:40px}/* 节点 */
+  .fm-node {position:relative;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;width:340px}.fm-node .nt {font-weight:700;font-size:14px}.fm-node .nd {font-size:12px;color:var(--muted);margin-top:2px}.fm-n-start {border-color:#1f2430;background:#1f2430;color:#fff}.fm-n-start .nd {color:rgba(255,255,255,.72)}.fm-n-judge {border-color:var(--c4);background:var(--c4-bg);width:300px;text-align:center}.fm-n-judge .nt {color:#5b21b6}.fm-n-judge .nd {color:#6b7280}.fm-n-adv {border-color:var(--c3);background:var(--c3-bg)}.fm-n-ext {border-color:var(--c5);background:var(--c5-bg)}.fm-n-fix {border-color:var(--c1);background:var(--c1-bg)}.fm-n-stop {border-color:var(--red);background:var(--red-bg)}.fm-n-stop .nt {color:#b91c1c}.fm-n-end {border-color:var(--c2);background:var(--c2-bg)}.fm-n-end .nt {color:#047857}.fm-node.fm-dashed {border-style:dashed}/* 标签贴在线上：横向居中于一段连线 */
+  .fm-lbl {position:absolute;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;z-index:3;transform:translate(-50%,-50%)}.fm-lbl.fm-ok {background:#dcfce7;color:#166534;border-color:#bbf7d0}.fm-lbl.fm-bad {background:#fee2e2;color:#991b1b;border-color:#fecaca}.fm-fork {display:flex;flex-direction:column;width:100%}.fm-row-lbl {height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 24% 0 24%;position:relative;z-index:3}.fm-row-lbl .fm-lbl {position:static;transform:none}.fm-divider {height:40px;display:flex;align-items:center;position:relative;z-index:2;margin:0 0 0 190px}.fm-divider span {font-size:11px;color:#9ca3af;letter-spacing:2px;background:var(--bg);padding:0 10px}.fm-divider::before {content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #d9dde8;z-index:-1}
+
+  
+  .fm-legend-mini{font-size:12px;color:#6b7280;margin:-4px 0 14px}
+  .fm-map .fm-lbl{position:absolute;font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;z-index:3;transform:translate(-50%,-50%)}
+  .fm-map .fm-row-lbl .fm-lbl{position:static;transform:none}
+  @media (max-width:800px){
+    .fm-lane{flex-direction:column;gap:12px}
+    .fm-lane-head{width:100%}
+    .fm-map svg.fm-wires,.fm-map .fm-lbl{display:none}
+    .fm-node{width:100%}
+    .fm-row{flex-direction:column;gap:10px}
+    .fm-row .fm-col.fm-left,.fm-row .fm-col.fm-right{padding:0;justify-content:center}
+    .fm-divider{margin-left:0}
+  }
 </style>
 </head>
 <body>
@@ -315,53 +332,188 @@
         </div>
 
         <div class="sec" data-name="3.3 主讲带练 · 分路线闯关">
-          <h3><span class="tag t3">3.3</span>主讲带练 · 按核心课表现分路线闯关</h3>
-          <div class="routes">
-            <div class="route ra" data-name="路线 A（核心课全对 / 只错进阶点）">
-              <h4>路线 A <span class="badge">核心课全对 · 或只错第 4 个进阶知识点</span></h4>
-              <div class="rstep"><h5>Step 1 · 难题攻坚 + 变式巩固</h5>
-                <ul>
-                  <li>先做 2 道进阶题：1 道练习册剩余题 + 1 道校内难题</li>
-                  <li class="ok">全对 → 直接晋级下一关拓展题</li>
-                  <li class="bad">出现错题 → 靶向推送对应知识点的变式题即时巩固</li>
-                  <li class="stop">连续答错 2 个知识点共 4 道题 → 立即中止答题</li>
-                </ul>
-              </div>
-              <div class="rstep"><h5>Step 2 · 能力上限探索 + 降维兜底收尾</h5>
-                <ul>
-                  <li>再做 2 道拓展题</li>
-                  <li class="stop">止损原则：3 道题中出现错误即刻停止（摸到能力天花板就停，不盲目刷难题）</li>
-                  <li class="ok">高光收尾：拓展题一旦出错，系统推送 1 道拓展题降维题，答对即顺利退出闯关</li>
-                </ul>
-              </div>
+          <h3><span class="tag t3">3.3</span>主讲带练 · 按核心课表现分路线闯关 <small>线框图：节点 = 关卡，连线 = 走向条件</small></h3>
+<div class="fm-map" id="fm-map" data-name="3.3 闯关线框图">
+    <div class="fm-legend-mini">灰线 = 顺序 · <b style="color:#16a34a">绿线 = 答对 / 晋级</b> · <b style="color:#dc2626">红线 = 答错 / 降维 / 中止</b> · 虚线框 = 做错后的补救题（做完再判）</div>
+    <svg class="fm-wires" id="fm-wires"></svg>
+
+    <!-- ================= 路线 A ================= -->
+    <div class="fm-lane fm-la">
+      <div class="fm-lane-head" data-name="路线A 标题">
+        <div class="fm-lane-title">路线 A<small>核心课全对<br>或只错第 4 个进阶知识点</small></div>
+      </div>
+      <div class="fm-lane-track">
+        <div class="fm-stack">
+          <div class="fm-node fm-n-start" id="fm-a-start" data-name="A 起点">
+            <div class="nt">开始闯关</div>
+            <div class="nd">基础扎实 → 跳过错题清零，直接攻坚</div>
+          </div>
+          <div class="fm-vspace"></div>
+          <div class="fm-node fm-n-adv" id="fm-a-s1" data-name="A Step1 进阶题">
+            <div class="nt">Step 1 · 难题攻坚</div>
+            <div class="nd">做 2 道进阶题：练习册剩余题 ×1 + 校内难题 ×1</div>
+          </div>
+          <div class="fm-vspace-short"></div>
+          <div class="fm-node fm-n-judge" id="fm-a-j1" data-name="A Step1 判定">
+            <div class="nt">做完了，结果？</div>
+            <div class="nd">全对 / 有错</div>
+          </div>
+
+          <div class="fm-fork" id="fm-a-fork1">
+            <div class="fm-row-lbl">
+              <span class="fm-lbl fm-bad" id="fm-a-l1l">有错 → 变式巩固</span>
+              <span class="fm-lbl fm-ok" id="fm-a-l1r">全对 → 晋级拓展</span>
             </div>
-            <div class="route rb" data-name="路线 B（必会题部分错 / 全错）">
-              <h4>路线 B <span class="badge">核心课必会题知识点部分错 / 全错</span></h4>
-              <div class="rstep"><h5>Step 1 · 核心错题清零</h5>
-                <ul>
-                  <li>先做核心课对应错题</li>
-                  <li class="ok">答对 → 顺利进入下一知识点错题</li>
-                  <li class="bad">答错 → 降维推送同题型但降低难度的题目</li>
-                  <li class="stop">连续答错 2 个知识点共 4 道题 → 立即中止（系统提醒辅导老师重点标记并人工跟进）</li>
-                </ul>
+            <div class="fm-row">
+              <div class="fm-col fm-left">
+                <div class="fm-node fm-n-fix fm-dashed" id="fm-a-fix" data-name="A 变式题">
+                  <div class="nt">靶向变式题</div>
+                  <div class="nd">推对应知识点的变式题即时巩固；做完再判</div>
+                </div>
               </div>
-              <div class="rstep"><h5>Step 2 · 难题攻坚 + 变式巩固</h5>
-                <ul>
-                  <li>前面累计错题 &lt; 4 → 解锁进阶题（1 道练习册剩余题 + 1 道校内难题）</li>
-                  <li class="ok">全对 → 直接晋级下一关拓展题</li>
-                  <li class="bad">出现错题 → 靶向推送对应知识点的变式题即时巩固</li>
-                  <li class="stop">累计错题达到 4 题 → 终止答题</li>
-                </ul>
-              </div>
-              <div class="rstep"><h5>Step 3 · 适度拔高 + 降维兜底收尾</h5>
-                <ul>
-                  <li>前面全一次性通关 → 解锁拓展题</li>
-                  <li class="stop">止损熔断：2 道题中出现错误即停止</li>
-                  <li class="ok">高光收尾：拓展题若出错，推送 1 道降低难度的题目，答对即退出闯关</li>
-                </ul>
+              <div class="fm-col fm-right">
+                <div class="fm-node fm-n-ext" id="fm-a-s2" data-name="A Step2 拓展题">
+                  <div class="nt">Step 2 · 能力上限探索</div>
+                  <div class="nd">再做 2 道拓展题</div>
+                </div>
               </div>
             </div>
           </div>
+
+          <div class="fm-vspace-short"></div>
+          <div class="fm-node fm-n-judge" id="fm-a-j2" data-name="A Step2 判定">
+            <div class="nt">拓展题结果？</div>
+            <div class="nd">3 道题内出现错误即停</div>
+          </div>
+
+          <div class="fm-fork" id="fm-a-fork2">
+            <div class="fm-row-lbl">
+              <span class="fm-lbl fm-bad" id="fm-a-l2l">出错即停</span>
+              <span class="fm-lbl fm-ok" id="fm-a-l2r">无错 → 退出</span>
+            </div>
+            <div class="fm-row">
+              <div class="fm-col fm-left">
+                <div class="fm-node fm-n-stop" id="fm-a-stop" data-name="A 中止">
+                  <div class="nt">⛔ 立即中止答题</div>
+                  <div class="nd">连续答错 2 个知识点共 4 道题</div>
+                </div>
+              </div>
+              <div class="fm-col fm-right">
+                <div class="fm-node fm-n-end" id="fm-a-end" data-name="A 结束">
+                  <div class="nt">✅ 降维收尾 → 退出闯关</div>
+                  <div class="nd">拓展题一旦出错，推 1 道降维题，答对即退出</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fm-divider" data-name="分隔线"><span>路线 B：基础不稳 → 先清零再拔高</span></div>
+
+    <!-- ================= 路线 B ================= -->
+    <div class="fm-lane fm-lb">
+      <div class="fm-lane-head" data-name="路线B 标题">
+        <div class="fm-lane-title">路线 B<small>核心课必会题<br>知识点部分错 / 全错</small></div>
+      </div>
+      <div class="fm-lane-track">
+        <div class="fm-stack">
+          <div class="fm-node fm-n-start" id="fm-b-start" data-name="B 起点">
+            <div class="nt">开始闯关</div>
+            <div class="nd">必会题有错 → 先把核心错题清零</div>
+          </div>
+          <div class="fm-vspace"></div>
+          <div class="fm-node fm-n-fix" id="fm-b-s1" data-name="B Step1 核心错题">
+            <div class="nt">Step 1 · 核心错题清零</div>
+            <div class="nd">先做核心课对应错题（原题）</div>
+          </div>
+          <div class="fm-vspace-short"></div>
+          <div class="fm-node fm-n-judge" id="fm-b-j1" data-name="B Step1 判定">
+            <div class="nt">做完了，结果？</div>
+            <div class="nd">答对进下一个知识点错题 / 答错降维</div>
+          </div>
+
+          <div class="fm-fork" id="fm-b-fork1">
+            <div class="fm-row-lbl">
+              <span class="fm-lbl fm-bad" id="fm-b-l1l">答错 → 降维</span>
+              <span class="fm-lbl fm-ok" id="fm-b-l1r">答对 → 下一个错题</span>
+            </div>
+            <div class="fm-row">
+              <div class="fm-col fm-left">
+                <div class="fm-node fm-n-fix fm-dashed" id="fm-b-down" data-name="B 降维题">
+                  <div class="nt">降维推送</div>
+                  <div class="nd">同题型但降低难度；做完再判</div>
+                </div>
+              </div>
+              <div class="fm-col fm-right">
+                <div class="fm-node fm-n-adv" id="fm-b-s2" data-name="B Step2 进阶题">
+                  <div class="nt">Step 2 · 难题攻坚</div>
+                  <div class="nd">累计错题 &lt; 4 → 解锁进阶题（练习册剩余 + 校内难题）</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fm-vspace-short"></div>
+          <div class="fm-node fm-n-judge" id="fm-b-j2" data-name="B Step2 判定">
+            <div class="nt">进阶题结果？</div>
+            <div class="nd">全对晋级拓展 / 有错推变式</div>
+          </div>
+
+          <div class="fm-fork" id="fm-b-fork2">
+            <div class="fm-row-lbl">
+              <span class="fm-lbl fm-bad" id="fm-b-l2l">有错 → 变式巩固</span>
+              <span class="fm-lbl fm-ok" id="fm-b-l2r">全对 → 晋级拓展</span>
+            </div>
+            <div class="fm-row">
+              <div class="fm-col fm-left">
+                <div class="fm-node fm-n-fix fm-dashed" id="fm-b-var" data-name="B 变式题">
+                  <div class="nt">靶向变式题</div>
+                  <div class="nd">推对应知识点的变式题即时巩固</div>
+                </div>
+              </div>
+              <div class="fm-col fm-right">
+                <div class="fm-node fm-n-ext" id="fm-b-s3" data-name="B Step3 拓展题">
+                  <div class="nt">Step 3 · 适度拔高</div>
+                  <div class="nd">前面全一次性通关 → 解锁拓展题</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fm-vspace-short"></div>
+          <div class="fm-node fm-n-judge" id="fm-b-j3" data-name="B Step3 判定">
+            <div class="nt">拓展题结果？</div>
+            <div class="nd">2 道题内出现错误即停</div>
+          </div>
+
+          <div class="fm-fork" id="fm-b-fork3">
+            <div class="fm-row-lbl">
+              <span class="fm-lbl fm-bad" id="fm-b-l3l">出错 → 中止</span>
+              <span class="fm-lbl fm-ok" id="fm-b-l3r">无错 → 退出</span>
+            </div>
+            <div class="fm-row">
+              <div class="fm-col fm-left">
+                <div class="fm-node fm-n-stop" id="fm-b-stop" data-name="B 中止">
+                  <div class="nt">⛔ 立即中止答题</div>
+                  <div class="nd">连续答错 2 个知识点共 4 道题；系统提醒辅导老师重点标记并人工跟进</div>
+                </div>
+              </div>
+              <div class="fm-col fm-right">
+                <div class="fm-node fm-n-end" id="fm-b-end" data-name="B 结束">
+                  <div class="nt">✅ 降维收尾 → 退出闯关</div>
+                  <div class="nd">拓展题若出错，推 1 道降低难度的题目，答对即退出</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+          <div class="note"><b>A 与 B 的核心差异：</b>A 跳过错题清零直接攻坚进阶题；B 必须先把核心课错题做对（错了给降维题），再按「累计错题 &lt; 4」解锁进阶、再按「全一次性通关」解锁拓展。两条路线都用「拓展题出错 → 推降维题 → 答对退出」高光收尾，都以「连续错 2 个知识点共 4 题」为熔断线。</div>
         </div>
 
         <div class="sec" data-name="3.4 关卡总览">
@@ -448,7 +600,7 @@
   document.getElementById('btnCollapse').onclick = function(){ branches.forEach(function(b){ b.classList.add('collapsed'); }); repositionMarks(); };
 
   // ---------- 版本 ----------
-  var VERSIONS = [{ v: 1, date: '2026-11-26', desc: '初版：按石墨文档整理为核心课 / 课后追踪 / 带练课三大分支，含猿小助 3 分钟时间轴、A/B 闯关路线、关卡总览与示例路径' }];
+  var VERSIONS = [{ v: 1, date: '2026-11-26', desc: '初版：按石墨文档整理为核心课 / 课后追踪 / 带练课三大分支，含猿小助 3 分钟时间轴、A/B 闯关路线、关卡总览与示例路径' }, { v: 2, date: '2026-11-26', desc: '3.3 分路线闯关由文字卡片改为节点+连线的线框图：A/B 两条泳道自上而下分叉，绿线晋级、红线降维/中止、虚线框为补救题' }];
   var verBtn = document.getElementById('verBtn'), verPanel = document.getElementById('verPanel');
   verBtn.textContent = '版本 v' + VERSIONS[VERSIONS.length - 1].v;
   verBtn.onclick = function(e){ e.stopPropagation(); verPanel.classList.toggle('show'); renderVer(); };
@@ -587,6 +739,112 @@
     toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
   }
 
+  // 分支折叠/展开后重画线框图
+  document.querySelectorAll('.bhead').forEach(function(h){ h.addEventListener('click', function(){ setTimeout(draw, 320); }); });
+  document.getElementById('btnExpand').addEventListener('click', function(){ setTimeout(draw, 320); });
+  document.getElementById('btnCollapse').addEventListener('click', function(){ setTimeout(draw, 320); });
+
+  // ---------- 3.3 线框图连线 ----------
+  function $(id){ return document.getElementById(id); }
+  var svg = document.getElementById('fm-wires');
+  var map = document.getElementById('fm-map');
+  var GREEN = '#16a34a', RED = '#ef4444', GRAY = '#9ca3af';
+  function $(id){ return document.getElementById(id); }
+  function box(el){ return el.getBoundingClientRect(); }
+  function cx(el){ var r = box(el); return r.left + r.width / 2; }
+  function cy(el){ var r = box(el); return r.top + r.height / 2; }
+  function top(el){ return box(el).top; }
+  function bottom(el){ return box(el).bottom; }
+  function left(el){ return box(el).left; }
+  function right(el){ return box(el).right; }
+
+  // 相对 map 容器坐标
+  function rel(){ var m = box(map); return { x: m.left, y: m.top }; }
+
+  function path(d, color, dash, width){
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', color);
+    p.setAttribute('stroke-width', width || 2);
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    if (dash) p.setAttribute('stroke-dasharray', dash);
+    svg.appendChild(p);
+    return p;
+  }
+  function arrowDown(x, y, color){
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    g.setAttribute('points', (x - 6) + ',' + (y - 9) + ' ' + (x + 6) + ',' + (y - 9) + ' ' + x + ',' + y);
+    g.setAttribute('fill', color);
+    svg.appendChild(g);
+  }
+  function arrowRight(x, y, color){
+    var g = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    g.setAttribute('points', (x - 9) + ',' + (y - 6) + ' ' + (x - 9) + ',' + (y + 6) + ' ' + x + ',' + y);
+    g.setAttribute('fill', color);
+    svg.appendChild(g);
+  }
+  function vline(fromEl, toEl, color, dash){
+    var o = rel();
+    var x = cx(fromEl) - o.x, y1 = bottom(fromEl) - o.y, y2 = top(toEl) - o.y - 2;
+    path('M' + x + ' ' + y1 + ' V' + y2, color, dash);
+    arrowDown(x, y2 + 2, color);
+  }
+
+  // 判断节点底部中心 → 分叉到左右两列节点顶部
+  function forkTo(judgeEl, leftEl, rightEl, colorL, colorR){
+    var o = rel();
+    var x0 = cx(judgeEl) - o.x, y0 = bottom(judgeEl) - o.y;
+    var xl = cx(leftEl) - o.x,  yl = top(leftEl) - o.y - 2;
+    var xr = cx(rightEl) - o.x, yr = top(rightEl) - o.y - 2;
+    var my = y0 + (Math.max(yl, yr) - y0) / 2 - 6;
+    // 主干
+    path('M' + x0 + ' ' + y0 + ' V' + my, GRAY);
+    // 横向
+    path('M' + xl + ' ' + my + ' H' + xr, GRAY);
+    // 左分支
+    path('M' + xl + ' ' + my + ' V' + yl, colorL);
+    arrowDown(xl, yl + 2, colorL);
+    // 右分支
+    path('M' + xr + ' ' + my + ' V' + yr, colorR);
+    arrowDown(xr, yr + 2, colorR);
+  }
+  // 失败节点底部绕回判断节点（虚线，表示补救后重新判定）
+  function loopBack(fromEl, judgeEl, color){
+    var o = rel();
+    var x1 = cx(fromEl) - o.x, y1 = bottom(fromEl) - o.y;
+    var x2 = left(judgeEl) - o.x - 10, y2 = cy(judgeEl) - o.y;
+    path('M' + x1 + ' ' + y1 + ' V' + (y1 + 12) + ' H' + (x2 - 8) + ' V' + y2 + ' H' + (x2 - 2), color, '4 3');
+    arrowRight(x2 + 2, y2, color);
+  }
+
+  function draw(){
+    svg.innerHTML = '';
+    // ===== 路线 A =====
+    vline($('fm-a-start'), $('fm-a-s1'), GRAY);
+    vline($('fm-a-s1'), $('fm-a-j1'), GRAY);
+    forkTo($('fm-a-j1'), $('fm-a-fix'), $('fm-a-s2'), RED, GREEN);
+    loopBack($('fm-a-fix'), $('fm-a-j1'), RED);
+    vline($('fm-a-s2'), $('fm-a-j2'), GRAY);
+    forkTo($('fm-a-j2'), $('fm-a-stop'), $('fm-a-end'), RED, GREEN);
+
+    // ===== 路线 B =====
+    vline($('fm-b-start'), $('fm-b-s1'), GRAY);
+    vline($('fm-b-s1'), $('fm-b-j1'), GRAY);
+    forkTo($('fm-b-j1'), $('fm-b-down'), $('fm-b-s2'), RED, GREEN);
+    loopBack($('fm-b-down'), $('fm-b-j1'), RED);
+    vline($('fm-b-s2'), $('fm-b-j2'), GRAY);
+    forkTo($('fm-b-j2'), $('fm-b-var'), $('fm-b-s3'), RED, GREEN);
+    loopBack($('fm-b-var'), $('fm-b-j2'), RED);
+    vline($('fm-b-s3'), $('fm-b-j3'), GRAY);
+    forkTo($('fm-b-j3'), $('fm-b-stop'), $('fm-b-end'), RED, GREEN);
+  }
+
+  var rt;
+  addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(draw, 150); });
+  setTimeout(draw, 150);
+  setTimeout(draw, 600);
   renderAll();
 })();
 </script>
