@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打工人回血小站 · 哄你开心</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #ffd6e8 0%, #ffe5b4 35%, #c9f2d4 70%, #b8e0ff 100%);
+    background-size: 300% 300%;
+    animation: bgShift 18s ease infinite;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 120px;
+  }
+  @keyframes bgShift {
+    0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+  }
+
+  /* 漂浮装饰 */
+  .floaty { position: fixed; font-size: 28px; opacity: .55; pointer-events: none; z-index: 0; animation: floatUp linear infinite; }
+  @keyframes floatUp {
+    from { transform: translateY(105vh) rotate(0deg); }
+    to   { transform: translateY(-12vh) rotate(28deg); }
+  }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 48px 20px 40px; position: relative; z-index: 1; }
+
+  .hero { text-align: center; margin-bottom: 36px; }
+  .hero .hi {
+    display: inline-block; background: rgba(255,255,255,.75); backdrop-filter: blur(6px);
+    padding: 8px 22px; border-radius: 999px; font-size: 15px; color: #b0357a; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(214,80,140,.18); margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 6vw, 52px); line-height: 1.3; color: #5a2d52;
+    text-shadow: 0 2px 0 rgba(255,255,255,.6);
+  }
+  .hero h1 .rainbow {
+    background: linear-gradient(90deg,#ff6b9d,#ffa347,#ffd23f,#4ecb71,#47a6ff,#a06bff,#ff6b9d);
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: rainbowRun 6s linear infinite; font-weight: 800;
+  }
+  @keyframes rainbowRun { to { background-position: 300% 0; } }
+  .hero p { margin-top: 14px; color: #7a4a68; font-size: 16px; }
+
+  .card {
+    background: rgba(255,255,255,.82); backdrop-filter: blur(10px);
+    border-radius: 26px; padding: 28px 30px; margin-bottom: 26px;
+    box-shadow: 0 12px 34px rgba(180,90,140,.14);
+    border: 2px solid rgba(255,255,255,.7);
+  }
+  .card h2 { font-size: 21px; color: #8c3b6b; margin-bottom: 6px; display:flex; align-items:center; gap:10px; }
+  .card .sub { color: #a06a8c; font-size: 13.5px; margin-bottom: 18px; }
+
+  /* 夸夸生成器 */
+  .praise-box {
+    background: linear-gradient(135deg,#fff3f9,#fff8e8); border-radius: 18px;
+    min-height: 96px; display:flex; align-items:center; justify-content:center;
+    padding: 22px; text-align:center; font-size: 19px; line-height: 1.75; color: #7c3a63;
+    font-weight: 600; border: 2px dashed #f3b8d4;
+  }
+  .praise-box .pop { animation: popIn .45s cubic-bezier(.2,1.4,.4,1); display:inline-block; }
+  @keyframes popIn { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+  .big-btn {
+    margin: 20px auto 0; display: block; border: none; cursor: pointer;
+    background: linear-gradient(135deg,#ff7eb3,#ff7e5f); color: #fff;
+    font-size: 18px; font-weight: 700; padding: 15px 42px; border-radius: 999px;
+    box-shadow: 0 8px 22px rgba(255,110,150,.4); transition: transform .15s, box-shadow .15s;
+    font-family: inherit;
+  }
+  .big-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 12px 28px rgba(255,110,150,.5); }
+  .big-btn:active { transform: scale(.96); }
+
+  /* 摸鱼许可证 */
+  .license {
+    background: linear-gradient(135deg,#fef9e7,#e8f8f5); border: 3px dashed #f0c060;
+    border-radius: 18px; padding: 24px 26px; position: relative;
+  }
+  .license .stamp {
+    position: absolute; right: 18px; top: 14px; width: 86px; height: 86px;
+    border: 3px solid rgba(235,80,110,.55); border-radius: 50%; color: rgba(235,80,110,.7);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size: 13px; font-weight: 800; transform: rotate(12deg); letter-spacing: 2px;
+  }
+  .license h3 { color: #b07c22; font-size: 18px; margin-bottom: 10px; }
+  .license p { color: #8a6a33; line-height: 2; font-size: 15px; }
+  .license .no { font-family: "Courier New", monospace; color: #c09a4a; margin-top: 10px; font-size: 13px; }
+
+  /* 戳戳乐 */
+  .pet-area { display:flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .pet {
+    width: 128px; height: 128px; border-radius: 24px; cursor: pointer; user-select: none;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 6px;
+    background: rgba(255,255,255,.85); box-shadow: 0 8px 20px rgba(160,100,160,.16);
+    transition: transform .12s; font-family: inherit;
+  }
+  .pet:hover { transform: translateY(-4px) rotate(-2deg); }
+  .pet:active { transform: scale(.9); }
+  .pet .face { font-size: 52px; line-height: 1; }
+  .pet .label { font-size: 13px; color: #8c5b7a; font-weight: 600; }
+  .heart-fly {
+    position: fixed; font-size: 26px; pointer-events: none; z-index: 50;
+    animation: flyUp 1.15s ease-out forwards;
+  }
+  @keyframes flyUp {
+    from { transform: translateY(0) scale(.6); opacity: 1; }
+    to   { transform: translateY(-130px) scale(1.5) rotate(18deg); opacity: 0; }
+  }
+
+  /* 回血清单 */
+  .checklist li {
+    list-style: none; display:flex; align-items:flex-start; gap: 12px;
+    padding: 11px 4px; color: #6e4460; font-size: 15.5px; line-height: 1.7;
+    border-bottom: 1px dashed rgba(200,130,180,.25); cursor: pointer;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist .tick {
+    flex: 0 0 24px; width: 24px; height: 24px; border-radius: 8px; margin-top: 2px;
+    border: 2px solid #e88fb8; display:flex; align-items:center; justify-content:center;
+    font-size: 14px; color: #fff; transition: background .2s;
+  }
+  .checklist li.done .tick { background: #e88fb8; }
+  .checklist li.done .txt { text-decoration: line-through; opacity: .55; }
+
+  /* 书单彩蛋 */
+  .book-tip {
+    background: linear-gradient(135deg,#e7f0ff,#f3e8ff); border-radius: 18px;
+    padding: 22px 26px; border: 2px solid #c9b8f5;
+  }
+  .book-tip .bt-title { font-weight: 700; color: #6a4bb0; font-size: 16.5px; margin-bottom: 8px; }
+  .book-tip p { color: #6b5a96; line-height: 2; font-size: 15px; }
+  .book-tip .pill {
+    display:inline-block; background:#fff; border-radius: 999px; padding: 3px 14px;
+    margin: 3px 6px 3px 0; font-size: 13.5px; color: #7a5cc0; border: 1.5px solid #d8c8f8;
+  }
+
+  .foot { text-align:center; color: #9a6a88; font-size: 14px; margin-top: 34px; line-height: 2; }
+
+  /* ========== 批注层 ========== */
+  .ann-toggle {
+    position: fixed; right: 18px; bottom: 18px; z-index: 900;
+    background: #fff; border: 2px solid #d33; border-radius: 999px;
+    padding: 10px 18px; font-size: 14px; cursor: pointer; font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18); color: #d33; font-family: inherit;
+    user-select: none; transition: background .15s;
+  }
+  .ann-toggle.on { background: #d33; color: #fff; }
+  body.ann-mode [data-name] { outline: 2px dashed rgba(220,50,50,.55); outline-offset: 3px; cursor: crosshair; transition: outline-color .12s, background .12s; }
+  body.ann-mode [data-name]:hover { outline: 3px solid #e33; background: rgba(255,80,80,.08); }
+  .ann-mark {
+    position: absolute; z-index: 800; width: 26px; height: 26px; border-radius: 50%;
+    background: #e33; color: #fff; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(200,0,0,.35); font-family: inherit;
+  }
+  .ann-panel {
+    position: fixed; right: 18px; top: 70px; width: 292px; max-height: calc(100vh - 190px);
+    overflow-y: auto; background: #fff; border: 2px solid #e55; border-radius: 16px;
+    padding: 14px; z-index: 850; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: none;
+  }
+  .ann-panel h4 { font-size: 14px; color: #c22; margin-bottom: 8px; }
+  .ann-item {
+    background: #fff5f5; border: 1px solid #f0c0c0; border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 8px; cursor: pointer; font-size: 12.5px;
+    position: relative; transition: box-shadow .15s;
+  }
+  .ann-item.active { box-shadow: 0 0 0 2px #e33; }
+  .ann-item .an { font-weight: 700; color: #e33; margin-right: 6px; }
+  .ann-item .at { color: #555; margin-right: 6px; font-weight: 600; }
+  .ann-item .ax { color: #777; line-height: 1.65; word-break: break-all; }
+  .ann-item .adel {
+    position: absolute; right: 8px; top: 7px; border: none; background: #fee;
+    color: #c33; border-radius: 6px; font-size: 11px; cursor: pointer; padding: 2px 7px;
+  }
+  .ann-editor {
+    position: fixed; z-index: 950; width: 260px; background: #fffef5;
+    border: 2px solid #e33; border-radius: 12px; padding: 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.25); display: none;
+  }
+  .ann-editor textarea {
+    width: 100%; height: 62px; border: 1px solid #ddd; border-radius: 8px;
+    padding: 7px; font-size: 13px; resize: none; font-family: inherit;
+  }
+  .ann-editor .hint { font-size: 11px; color: #999; margin-top: 6px; line-height: 1.5; }
+  .ann-export {
+    width: 100%; margin-top: 10px; border: none; background: #e33; color: #fff;
+    padding: 9px 0; border-radius: 9px; cursor: pointer; font-size: 13px;
+    font-weight: 600; font-family: inherit;
+  }
+  .ann-flash { animation: annFlash 1s ease; }
+  @keyframes annFlash {
+    0%   { box-shadow: 0 0 0 0 rgba(255,80,0,.65); }
+    60%  { box-shadow: 0 0 0 14px rgba(255,80,0,0); }
+    100% { box-shadow: none; }
+  }
+  .ann-toast {
+    position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%);
+    background: #222; color: #fff; padding: 11px 24px; border-radius: 999px;
+    font-size: 13.5px; z-index: 990; opacity: 0; transition: opacity .25s; pointer-events: none;
+    max-width: 82vw;
+  }
+  .ann-toast.show { opacity: 1; }
+  .ann-toast.err { background: #c22; }
+
+  /* 版本条 */
+  .ver-btn {
+    position: fixed; right: 18px; top: 18px; z-index: 870;
+    background: #7c4dff; color: #fff; border: none; border-radius: 999px;
+    padding: 9px 18px; font-size: 13px; cursor: pointer; font-weight: 600;
+    box-shadow: 0 6px 16px rgba(124,77,255,.35); font-family: inherit;
+  }
+  .ver-panel {
+    position: fixed; right: 18px; top: 58px; width: 286px; max-height: 62vh; overflow-y: auto;
+    background: #fff; border-radius: 16px; border: 2px solid #b9a3ff;
+    box-shadow: 0 12px 32px rgba(80,50,180,.25); z-index: 860; padding: 16px 16px 10px;
+    display: none;
+  }
+  .ver-panel h4 { font-size: 13.5px; color: #6a3fe0; margin-bottom: 12px; }
+  .ver-item { position: relative; padding: 0 0 14px 18px; border-left: 3px solid #cbb9ff; margin-left: 6px; }
+  .ver-item::before {
+    content: ''; position: absolute; left: -7.5px; top: 3px; width: 12px; height: 12px;
+    border-radius: 50%; background: #7c4dff;
+  }
+  .ver-item .vv { font-weight: 700; color: #5a35c8; font-size: 13px; }
+  .ver-item .vd { color: #9988cc; font-size: 11.5px; margin: 2px 0 4px; }
+  .ver-item .vdesc { color: #66558c; font-size: 12.5px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hi" data-name="打招呼标签">🌱 致 连续输出了很久的你</div>
+    <h1 data-name="主标题">今天也是<span class="rainbow">超厉害</span>的一天,<br>累了就理直气壮歇一会儿 🫧</h1>
+    <p data-name="副标题文案">这一页是专门用来哄你开心的 · 点哪都行 · 随便戳</p>
+  </div>
+
+  <div class="card" data-name="夸夸生成器卡片">
+    <h2>🌈 今日份彩虹屁</h2>
+    <div class="sub">点下面的按钮,收获一句专属夸夸(可反复点,句句不重样)</div>
+    <div class="praise-box" id="praiseBox"><span class="pop">准备好了吗?戳一下试试 👇</span></div>
+    <button class="big-btn" id="praiseBtn">✨ 快夸我一下</button>
+  </div>
+
+  <div class="card" data-name="摸鱼许可证卡片">
+    <h2>📜 正式通知</h2>
+    <div class="sub">凭此证,摸鱼十分钟不接受任何质疑</div>
+    <div class="license">
+      <div class="stamp">批准<br>摸鱼</div>
+      <h3>摸 鱼 许 可 证</h3>
+      <p>
+        兹证明持证人今日工作表现优异,大脑 CPU 已连续高负载运转,<br>
+        特批准<b>理直气壮地发呆、吃零食、看闲书、望窗外</b>十分钟。<br>
+        期间产生的任何"我在浪费时间"的念头,均视为无效,就地驳回。
+      </p>
+      <div class="no">NO. 2026-12-11-好好休息-001</div>
+    </div>
+  </div>
+
+  <div class="card" data-name="戳戳乐卡片">
+    <h2>🫳 戳戳乐</h2>
+    <div class="sub">戳一下,有小爱心飞出来(真的,快戳)</div>
+    <div class="pet-area">
+      <div class="pet" data-name="打工猫"><div class="face">🐱</div><div class="label">打工猫·贴贴</div></div>
+      <div class="pet" data-name="躺平狗"><div class="face">🐶</div><div class="label">躺平狗·呼呼</div></div>
+      <div class="pet" data-name="摸鱼鸭"><div class="face">🦆</div><div class="label">摸鱼鸭·划水</div></div>
+      <div class="pet" data-name="回血兔"><div class="face">🐰</div><div class="label">回血兔·充电</div></div>
+    </div>
+  </div>
+
+  <div class="card" data-name="回血清单卡片">
+    <h2>🍡 打工人回血清单</h2>
+    <div class="sub">点一点就打勾,今天做到几条算几条,不许卷</div>
+    <ul class="checklist" id="checklist">
+      <li data-name="清单-喝水"><div class="tick">✓</div><div class="txt">喝一大口水(大脑 70% 是水,补水等于补脑)</div></li>
+      <li data-name="清单-远眺"><div class="tick">✓</div><div class="txt">看看窗外最远的东西,让眼睛也摸个鱼</div></li>
+      <li data-name="清单-伸懒腰"><div class="tick">✓</div><div class="txt">站起来伸个懒腰,听到骨头响就算达标</div></li>
+      <li data-name="清单-夸自己"><div class="tick">✓</div><div class="txt">在心里默默夸自己一句:我可真是个宝藏</div></li>
+      <li data-name="清单-不加班"><div class="tick">✓</div><div class="txt">今天能不带工作回家就坚决不带,床是用来躺的</div></li>
+    </ul>
+  </div>
+
+  <div class="card book-tip" data-name="领书彩蛋卡片">
+    <div class="bt-title">📚 顺便:下午摸鱼的时候,去把书领了</div>
+    <p>
+      你不是说想看花花绿绿、有趣的内容吗?那就对了——
+      再投一次<b>《插画+:和阿嬷一起把台风吃掉》</b>,光听书名就开心。<br>
+      配套摸鱼书单已就位:
+      <span class="pill">🧋 史记里的朋友圈</span>
+      <span class="pill">🐛 捉虫去!</span>
+      <span class="pill">🎨 漫步哥本哈根</span>
+    </p>
+  </div>
+
+  <div class="foot" data-name="页脚寄语">
+    干活是干不完的,但开心是自己的。<br>
+    这一页没有 KPI · 没有 deadline · 没有人催你 ✿
+  </div>
+</div>
+
+<!-- ===== 批注层 ===== -->
+<button class="ann-toggle" id="annToggle">✏️ 批注模式</button>
+<div class="ann-panel" id="annPanel">
+  <h4>📌 批注清单(<span id="annCount">0</span>)</h4>
+  <div id="annList"></div>
+  <button class="ann-export" id="annExport">📋 导出给 Claude</button>
+</div>
+<div class="ann-editor" id="annEditor">
+  <textarea id="annText" placeholder="想改哪里,写在这里…"></textarea>
+  <div class="hint">回车保存 · Shift+回车换行 · Esc 取消(打字选字的回车不会误提交)</div>
+</div>
+<div class="ann-toast" id="annToast"></div>
+<button class="ver-btn" id="verBtn">版本 v1</button>
+<div class="ver-panel" id="verPanel"><h4>🕐 版本历史</h4><div id="verList"></div></div>
+
+<script>
+/* ================= 治愈互动 ================= */
+const praises = [
+  '你今天输出的每一行,都是这个世界的限量版 ✨',
+  '累了说明你认真过了,认真的人超酷的好吧!',
+  '你的脑子已经连续高负载运转 N 小时,它说它想吃点甜的 🍰',
+  '干不完的活是老板的,好心情是你自己的,先紧着自己的 💖',
+  '能坚持到现在,你比你以为的厉害多了!',
+  '允许你今天对自己降低要求,地球不会因此停转 🌍',
+  '摸鱼不是堕落,是给电池充电,充满才能继续发光 🔋',
+  '你又不是永动机,歇一会儿怎么了?就歇,理直气壮地歇!',
+  '深呼吸三次,想象把烦心事打包丢进垃圾桶,嗖——🗑️',
+  '提醒:你已经打败了今天 100% 想放弃的自己 🏆',
+  '工作是做不完的,但你是独一无二的,别拿宝贵的自己去填无底洞',
+  '就算今天啥也没干成,你也成功地、好好地活过了一天,这就够了 🌈'
+];
+const box = document.getElementById('praiseBox');
+document.getElementById('praiseBtn').addEventListener('click', () => {
+  const t = praises[Math.floor(Math.random() * praises.length)];
+  box.innerHTML = '<span class="pop">' + t + '</span>';
+});
+
+document.querySelectorAll('.pet').forEach(p => {
+  p.addEventListener('click', e => {
+    const faces = ['💖','💗','✨','🌟','🫧','🎈'];
+    for (let i = 0; i < 5; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart-fly';
+      h.textContent = faces[Math.floor(Math.random() * faces.length)];
+      const r = p.getBoundingClientRect();
+      h.style.left = (r.left + Math.random() * r.width - 12) + 'px';
+      h.style.top  = (r.top + Math.random() * r.height * .5) + 'px';
+      h.style.animationDelay = (i * 70) + 'ms';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1400);
+    }
+  });
+});
+
+document.querySelectorAll('#checklist li').forEach(li => {
+  li.addEventListener('click', () => li.classList.toggle('done'));
+});
+
+/* 漂浮装饰 */
+const floats = ['🌸','⭐','☁️','🍬','🌈','🫧','🍭','🌼','💫','🧁'];
+for (let i = 0; i < 12; i++) {
+  const f = document.createElement('div');
+  f.className = 'floaty';
+  f.textContent = floats[i % floats.length];
+  f.style.left = (Math.random() * 96) + 'vw';
+  f.style.animationDuration = (14 + Math.random() * 16) + 's';
+  f.style.animationDelay = (-Math.random() * 20) + 's';
+  f.style.fontSize = (20 + Math.random() * 22) + 'px';
+  document.body.appendChild(f);
+}
+
+/* ================= 批注层 ================= */
+const annToggle = document.getElementById('annToggle');
+const annPanel  = document.getElementById('annPanel');
+const annEditor = document.getElementById('annEditor');
+const annText   = document.getElementById('annText');
+const annList   = document.getElementById('annList');
+const annCount  = document.getElementById('annCount');
+const annToast  = document.getElementById('annToast');
+let annMode = false, anns = [], currentTarget = null;
+
+function toast(msg, isErr) {
+  annToast.textContent = msg;
+  annToast.className = 'ann-toast show' + (isErr ? ' err' : '');
+  clearTimeout(annToast._t);
+  annToast._t = setTimeout(() => annToast.className = 'ann-toast', 2200);
+}
+
+annToggle.addEventListener('click', () => {
+  annMode = !annMode;
+  annToggle.classList.toggle('on', annMode);
+  document.body.classList.toggle('ann-mode', annMode);
+  annPanel.style.display = annMode ? 'block' : 'none';
+  if (!annMode) closeEditor();
+});
+
+function closeEditor() {
+  annEditor.style.display = 'none';
+  currentTarget = null;
+}
+
+function renderAll() {
+  document.querySelectorAll('.ann-mark').forEach(m => m.remove());
+  annList.innerHTML = '';
+  annCount.textContent = anns.length;
+  anns.forEach((a, i) => {
+    const r = a.target.getBoundingClientRect();
+    const mk = document.createElement('div');
+    mk.className = 'ann-mark';
+    mk.textContent = i + 1;
+    mk.style.left = (window.scrollX + r.left - 12) + 'px';
+    mk.style.top  = (window.scrollY + r.top - 12) + 'px';
+    mk.addEventListener('click', e => { e.stopPropagation(); focusAnn(i); });
+    document.body.appendChild(mk);
+
+    const it = document.createElement('div');
+    it.className = 'ann-item';
+    it.innerHTML = '<span class="an">#' + (i + 1) + '</span><span class="at">' + a.name + '</span>' +
+      '<span class="ax">' + a.txt.replace(/</g, '&lt;') + '</span>' +
+      '<button class="adel">删除</button>';
+    it.addEventListener('click', () => focusAnn(i));
+    it.querySelector('.adel').addEventListener('click', e => {
+      e.stopPropagation();
+      anns.splice(i, 1);
+      renderAll();
+    });
+    annList.appendChild(it);
+  });
+}
+
+function repositionMarks() {
+  document.querySelectorAll('.ann-mark').forEach((m, i) => {
+    if (!anns[i]) return;
+    const r = anns[i].target.getBoundingClientRect();
+    m.style.left = (window.scrollX + r.left - 12) + 'px';
+    m.style.top  = (window.scrollY + r.top - 12) + 'px';
+  });
+}
+window.addEventListener('scroll', repositionMarks, { passive: true });
+window.addEventListener('resize', repositionMarks);
+
+function focusAnn(i) {
+  const a = anns[i];
+  if (!a) return;
+  a.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  a.target.classList.remove('ann-flash');
+  void a.target.offsetWidth;
+  a.target.classList.add('ann-flash');
+  annList.querySelectorAll('.ann-item').forEach((it, j) =>
+    it.classList.toggle('active', j === i));
+}
+
+document.addEventListener('click', e => {
+  if (!annMode) return;
+  const t = e.target;
+  if (annEditor.contains(t) || annPanel.contains(t) || t === annToggle ||
+      t.closest('.ann-mark') || t.closest('.ver-panel') || t.closest('.ver-btn')) return;
+  const el = t.closest('[data-name]');
+  if (!el) return;
+  currentTarget = el;
+  annEditor.style.display = 'block';
+  const r = el.getBoundingClientRect();
+  annEditor.style.left = Math.max(10, Math.min(r.left, window.innerWidth - 270)) + 'px';
+  annEditor.style.top  = Math.max(10, Math.min(r.bottom + 6, window.innerHeight - 180)) + 'px';
+  annText.value = '';
+  annText.focus();
+});
+
+annText.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    saveAnn();
+  }
+  if (e.key === 'Escape') closeEditor();
+});
+
+function saveAnn() {
+  const txt = annText.value.trim();
+  if (!txt || !currentTarget) { closeEditor(); return; }
+  anns.push({ name: currentTarget.dataset.name, txt: txt, target: currentTarget });
+  renderAll();
+  closeEditor();
+  toast('✅ 已记录批注 #' + anns.length);
+}
+
+document.getElementById('annExport').addEventListener('click', () => {
+  if (!anns.length) { toast('还没有批注,先点选页面元素写一条吧', true); return; }
+  const lines = anns.map((a, i) => (i + 1) + '. 【' + a.name + '】' + a.txt).join('\n');
+  const out = '页面批注反馈(' + anns.length + ' 条):\n' + lines;
+  const done = () => toast('✅ 已复制,回对话框 Cmd/Ctrl+V 粘贴');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(out).then(done).catch(() => legacyCopy(out, done));
+  } else legacyCopy(out, done);
+});
+function legacyCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); }
+  catch (err) { toast('复制失败,请手动全选复制', true); }
+  ta.remove();
+}
+
+/* ================= 版本历史 ================= */
+const VERSIONS = [
+  { v: 1, date: '2026-12-11', desc: '初版:打工人回血小站 — 彩虹屁生成器、摸鱼许可证、戳戳乐、回血清单、领书彩蛋' }
+];
+const verBtn = document.getElementById('verBtn');
+const verPanel = document.getElementById('verPanel');
+const verList = document.getElementById('verList');
+verBtn.textContent = '版本 v' + VERSIONS[VERSIONS.length - 1].v;
+verBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  verPanel.style.display = verPanel.style.display === 'block' ? 'none' : 'block';
+});
+document.addEventListener('click', e => {
+  if (!verPanel.contains(e.target) && e.target !== verBtn) verPanel.style.display = 'none';
+});
+verList.innerHTML = VERSIONS.slice().reverse().map(v =>
+  '<div class="ver-item"><div class="vv">v' + v.v + '</div><div class="vd">' + v.date + '</div>' +
+  '<div class="vdesc">' + v.desc + '</div></div>').join('');
+</script>
+</body>
+</html>
